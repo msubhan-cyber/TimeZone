@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TimeZone.Application\TimeZone.Application.csproj" />
+    <ProjectReference Include="..\TimeZone.Infrastructure\TimeZone.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Areas\Admin\Views\Dashboard\" />
+    <Folder Include="Areas\Admin\Views\Categories\" />
+    <Folder Include="Areas\Admin\Views\Brands\" />
+    <Folder Include="Areas\Admin\Views\Inventory\" />
+    <Folder Include="Areas\Admin\Views\Customers\" />
+    <Folder Include="Areas\Admin\Views\Reports\" />
+    <Folder Include="Areas\Admin\Views\Returns\" />
+    <Folder Include="Areas\Admin\Views\WarrantyPolicies\" />
+    <Folder Include="Areas\Admin\Views\Reviews\" />
+    <Folder Include="Areas\Admin\Views\Orders\" />
+    <Folder Include="Areas\Admin\Views\Products\" />
+    <Folder Include="Views\Account\" />
+    <Folder Include="Views\Compare\" />
+    <Folder Include="Views\Cart\" />
+    <Folder Include="Views\Checkout\" />
+    <Folder Include="Views\Returns\" />
+    <Folder Include="Views\Warranties\" />
+    <Folder Include="Views\Reviews\" />
+    <Folder Include="Views\Orders\" />
+    <Folder Include="Views\Wishlist\" />
+    <Folder Include="Views\Products\" />
+    <Folder Include="Views\Profile\" />
+    <Folder Include="wwwroot\images\products\" />
+  </ItemGroup>
+
+</Project>

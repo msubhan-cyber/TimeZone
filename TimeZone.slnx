@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="TimeZone.Application/TimeZone.Application.csproj" />
+    <Project Path="TimeZone.Domain/TimeZone.Domain.csproj" />
+    <Project Path="TimeZone.Infrastructure/TimeZone.Infrastructure.csproj" />
+    <Project Path="TimeZone.Web/TimeZone.Web.csproj" />
+  </Folder>
+</Solution>
