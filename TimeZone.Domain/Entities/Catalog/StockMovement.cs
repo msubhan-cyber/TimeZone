@@ -1,10 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Common;
+using TimeZone.Domain.Enums;
 
-namespace TimeZone.Domain.Entities.Catalog
+namespace TimeZone.Domain.Entities.Catalog;
+
+public class StockMovement : BaseEntity
 {
-    internal class StockMovement
-    {
-    }
+    public int ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
+    public int? OrderId { get; set; }   // navigation to Order added after B pushes Orders
+
+    public StockMovementType MovementType { get; set; }
+    public int QuantityChange { get; set; }   // + in, - out
+    public string? Note { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

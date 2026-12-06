@@ -2,9 +2,6 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace TimeZone.Domain.Enums
-{
-    internal class WarrantyStatus
-    {
-    }
-}
+namespace TimeZone.Domain.Enums;
+
+public enum WarrantyStatus { Active, Expired, Void }

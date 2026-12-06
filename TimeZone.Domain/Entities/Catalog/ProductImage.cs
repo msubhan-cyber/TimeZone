@@ -1,10 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Common;
 
-namespace TimeZone.Domain.Entities.Catalog
+namespace TimeZone.Domain.Entities.Catalog;
+
+public class ProductImage : BaseEntity
 {
-    internal class ProductImage
-    {
-    }
+    public int ProductId { get; set; }
+    public Product Product { get; set; } = null!;
+
+    public string ImageUrl { get; set; } = string.Empty;
+    public bool IsPrimary { get; set; }
+    public int SortOrder { get; set; }
 }

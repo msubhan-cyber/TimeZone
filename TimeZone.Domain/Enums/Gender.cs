@@ -2,9 +2,6 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace TimeZone.Domain.Enums
-{
-    internal class Gender
-    {
-    }
-}
+namespace TimeZone.Domain.Enums;
+
+public enum Gender { Men, Women, Unisex }
