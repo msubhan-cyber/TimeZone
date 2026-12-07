@@ -1,10 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Common;
+using TimeZone.Domain.Enums;
 
-namespace TimeZone.Domain.Entities.Orders
+namespace TimeZone.Domain.Entities.Orders;
+
+public class Payment : BaseEntity
 {
-    internal class Payment
-    {
-    }
+    public int OrderId { get; set; }
+
+    public PaymentMethod Method { get; set; }
+    public decimal Amount { get; set; }
+    public PaymentStatus Status { get; set; } = PaymentStatus.Pending;
+
+    public string? TransactionRef { get; set; }
+
+    public DateTime? PaidAt { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public Order Order { get; set; } = null!;
 }

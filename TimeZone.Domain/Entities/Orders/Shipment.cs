@@ -1,10 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Common;
 
-namespace TimeZone.Domain.Entities.Orders
+namespace TimeZone.Domain.Entities.Orders;
+
+public class Shipment : BaseEntity
 {
-    internal class Shipment
-    {
-    }
+    public int OrderId { get; set; }
+
+    public string CourierName { get; set; } = string.Empty;
+    public string? TrackingNumber { get; set; }
+
+    public DateTime ShippedAt { get; set; } = DateTime.UtcNow;
+
+    public DateOnly? EstimatedDeliveryDate { get; set; }
+
+    public DateTime? DeliveredAt { get; set; }
+
+    public Order Order { get; set; } = null!;
 }

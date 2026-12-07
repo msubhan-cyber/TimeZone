@@ -1,10 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Common;
+using TimeZone.Domain.Entities.Orders;
 
-namespace TimeZone.Domain.Entities.AfterSales
+namespace TimeZone.Domain.Entities.AfterSales;
+
+public class ReturnItem : BaseEntity
 {
-    internal class ReturnItem
-    {
-    }
+    public int ReturnRequestId { get; set; }
+    public int OrderItemId { get; set; }
+
+    public int Quantity { get; set; }
+
+    public ReturnRequest ReturnRequest { get; set; } = null!;
+    public OrderItem OrderItem { get; set; } = null!;
 }

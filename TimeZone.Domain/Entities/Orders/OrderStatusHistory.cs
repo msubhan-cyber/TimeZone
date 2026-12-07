@@ -1,10 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Common;
+using TimeZone.Domain.Enums;
 
-namespace TimeZone.Domain.Entities.Orders
+namespace TimeZone.Domain.Entities.Orders;
+
+public class OrderStatusHistory : BaseEntity
 {
-    internal class OrderStatusHistory
-    {
-    }
+    public int OrderId { get; set; }
+
+    public OrderStatus Status { get; set; }
+    public string? Remarks { get; set; }
+    public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
+
+    public Order Order { get; set; } = null!;
 }
