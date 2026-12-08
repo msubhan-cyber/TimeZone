@@ -21,4 +21,7 @@
     <ProjectReference Include="..\TimeZone.Domain\TimeZone.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
 </Project>

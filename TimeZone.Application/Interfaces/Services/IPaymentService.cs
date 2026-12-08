@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Application.DTOs.Payments;
 
-namespace TimeZone.Application.Interfaces.Services
+namespace TimeZone.Application.Interfaces.Services;
+
+public interface IPaymentService
 {
-    internal interface IPaymentService
-    {
-    }
+    Task<PaymentResultDto> ProcessAsync(PaymentRequestDto request, CancellationToken ct = default);
 }

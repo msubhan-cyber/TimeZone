@@ -1,10 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.Interfaces.Repositories;
 
-namespace TimeZone.Application.Interfaces.Repositories
+public interface IUnitOfWork : IDisposable
 {
-    internal interface IUnitOfWork
-    {
-    }
+    IGenericRepository<T> Repository<T>() where T : class;
+
+    ICartRepository Carts { get; }
+    IOrderRepository Orders { get; }
+    IReviewRepository Reviews { get; }
+    IReturnRequestRepository ReturnRequests { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

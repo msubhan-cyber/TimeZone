@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Domain.Entities.Shopping;
 
-namespace TimeZone.Application.Interfaces.Repositories
+namespace TimeZone.Application.Interfaces.Repositories;
+
+public interface ICartRepository : IGenericRepository<Cart>
 {
-    internal interface ICartRepository
-    {
-    }
+    Task<Cart?> GetByUserIdAsync(string userId, CancellationToken ct = default);
+    Task<Cart?> GetByUserIdWithItemsAsync(string userId, CancellationToken ct = default);
+    Task<int> GetItemCountAsync(string userId, CancellationToken ct = default);
 }

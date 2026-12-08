@@ -1,10 +1,46 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using TimeZone.Application.Interfaces.Repositories;
+using TimeZone.Infrastructure.Data;
 
-namespace TimeZone.Infrastructure.Repositories
+namespace TimeZone.Infrastructure.Repositories;
+
+public class GenericRepository<T> : IGenericRepository<T> where T : class
 {
-    internal class GenericRepository
+    protected readonly ApplicationDbContext Context;
+    protected readonly DbSet<T> DbSet;
+
+    public GenericRepository(ApplicationDbContext context)
     {
+        Context = context;
+        DbSet = context.Set<T>();
     }
+
+    public async Task<T?> GetByIdAsync(int id, CancellationToken ct = default)
+        => await DbSet.FindAsync([id], ct);
+
+    public async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken ct = default)
+        => await DbSet.AsNoTracking().ToListAsync(ct);
+
+    public async Task<IReadOnlyList<T>> FindAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default)
+        => await DbSet.Where(predicate).ToListAsync(ct);
+
+    public Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default)
+        => DbSet.FirstOrDefaultAsync(predicate, ct);
+
+    public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default)
+        => DbSet.AnyAsync(predicate, ct);
+
+    public Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null, CancellationToken ct = default)
+        => predicate is null ? DbSet.CountAsync(ct) : DbSet.CountAsync(predicate, ct);
+
+    public async Task AddAsync(T entity, CancellationToken ct = default)
+        => await DbSet.AddAsync(entity, ct);
+
+    public Task AddRangeAsync(IEnumerable<T> entities, CancellationToken ct = default)
+        => DbSet.AddRangeAsync(entities, ct);
+
+    public void Update(T entity) => DbSet.Update(entity);
+
+    public void Remove(T entity) => DbSet.Remove(entity);
 }

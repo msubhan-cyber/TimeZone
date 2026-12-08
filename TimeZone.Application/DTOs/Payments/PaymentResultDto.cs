@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.DTOs.Payments;
 
-namespace TimeZone.Application.DTOs.Payments
+public class PaymentResultDto
 {
-    internal class PaymentResultDto
-    {
-    }
+    public bool Succeeded { get; set; }
+    public string? TransactionRef { get; set; }
+    public string Message { get; set; } = string.Empty;
 }
