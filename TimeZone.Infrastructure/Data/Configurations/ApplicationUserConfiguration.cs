@@ -1,10 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TimeZone.Domain.Entities.Identity;
 
-namespace TimeZone.Infrastructure.Data.Configurations
+namespace TimeZone.Infrastructure.Data.Configurations;
+
+public class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 {
-    internal class ApplicationUserConfiguration
+    public void Configure(EntityTypeBuilder<ApplicationUser> b)
     {
+        b.Property(u => u.FullName).HasMaxLength(100).IsRequired();
+        b.Property(u => u.PhoneNumber).HasMaxLength(20);
+        b.Property(u => u.IsActive).HasDefaultValue(true);
     }
 }

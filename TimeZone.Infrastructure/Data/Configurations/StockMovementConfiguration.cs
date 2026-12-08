@@ -1,10 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TimeZone.Domain.Entities.Catalog;
 
-namespace TimeZone.Infrastructure.Data.Configurations
+namespace TimeZone.Infrastructure.Data.Configurations;
+
+public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
 {
-    internal class StockMovementConfiguration
+    public void Configure(EntityTypeBuilder<StockMovement> b)
     {
+        b.ToTable("StockMovements");
+        b.Property(m => m.Id).HasColumnName("StockMovementId");
+
+        b.Property(m => m.MovementType).HasConversion<byte>();
+        b.Property(m => m.Note).HasMaxLength(250);
     }
 }
