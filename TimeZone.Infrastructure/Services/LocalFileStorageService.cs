@@ -1,10 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Application.Interfaces.Services;
 
-namespace TimeZone.Infrastructure.Services
+namespace TimeZone.Infrastructure.Services;
+
+public class LocalFileStorageService : IFileStorageService
 {
-    internal class LocalFileStorageService
-    {
-    }
+    public Task<string> SaveAsync(Stream content, string fileName, string folder)
+        => throw new NotImplementedException();
+
+    public Task DeleteAsync(string url)
+        => throw new NotImplementedException();
 }

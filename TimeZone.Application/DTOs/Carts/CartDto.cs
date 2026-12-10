@@ -1,10 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.DTOs.Carts;
 
-namespace TimeZone.Application.DTOs.Cart
+public record CartDto(
+    int CartId,
+    IReadOnlyList<CartItemDto> Items,
+    decimal SubTotal,
+    decimal DiscountAmount,
+    decimal DeliveryCharge,
+    decimal Total)
 {
-    internal class CartDto
-    {
-    }
+    public int TotalQuantity => Items.Sum(i => i.Quantity);
+    public bool IsEmpty => Items.Count == 0;
+    public bool HasStockIssues => Items.Any(i => i.ExceedsStock);
+
+    public static CartDto Empty => new(0, Array.Empty<CartItemDto>(), 0, 0, 0, 0);
 }

@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.DTOs.Reviews;
 
-namespace TimeZone.Application.DTOs.Reviews
+public class CreateReviewDto
 {
-    internal class CreateReviewDto
-    {
-    }
+    public int OrderItemId { get; set; }
+    public byte Rating { get; set; }
+    public string? Comment { get; set; }
 }

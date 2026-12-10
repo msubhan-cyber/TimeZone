@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.DTOs.Warranties;
 
-namespace TimeZone.Application.DTOs.Warranty
+public class WarrantyPolicyDto
 {
-    internal class WarrantyPolicyDto
-    {
-    }
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int DurationMonths { get; set; }
+    public string Coverage { get; set; } = string.Empty;
+    public string? Terms { get; set; }
+    public bool IsActive { get; set; } = true;
 }

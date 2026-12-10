@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TimeZone.Application.Interfaces.Services;
 
-namespace TimeZone.Infrastructure.Services
+namespace TimeZone.Infrastructure.Services;
+
+public class EmailService : IEmailService
 {
-    internal class EmailService
-    {
-    }
+    public Task SendAsync(string toEmail, string subject, string htmlBody)
+        => throw new NotImplementedException();
 }

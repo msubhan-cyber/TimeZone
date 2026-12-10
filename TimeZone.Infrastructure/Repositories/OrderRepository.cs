@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using TimeZone.Application.Common;
+﻿using TimeZone.Application.Common;
 using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Domain.Entities.Orders;
 using TimeZone.Domain.Enums;
@@ -14,85 +13,23 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     }
 
     public Task<Order?> GetByIdWithDetailsAsync(int orderId, CancellationToken ct = default)
-        => DbSet
-            .Include(o => o.User)
-            .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Product)
-                    .ThenInclude(p => p.Images)
-            .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Review)
-            .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Warranty)
-            .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.ReturnItems)
-            .Include(o => o.StatusHistory)
-            .Include(o => o.Payments)
-            .Include(o => o.Shipment)
-            .Include(o => o.ReturnRequests)
-            .AsSplitQuery()
-            .FirstOrDefaultAsync(o => o.Id == orderId, ct);
+        => throw new NotImplementedException();
 
     public Task<Order?> GetByOrderNumberAsync(string orderNumber, CancellationToken ct = default)
-        => DbSet
-            .Include(o => o.StatusHistory)
-            .Include(o => o.Shipment)
-            .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber, ct);
+        => throw new NotImplementedException();
 
-    public async Task<IReadOnlyList<Order>> GetByUserIdAsync(string userId, CancellationToken ct = default)
-        => await DbSet
-            .AsNoTracking()
-            .Include(o => o.OrderItems)
-            .Where(o => o.UserId == userId)
-            .OrderByDescending(o => o.OrderDate)
-            .ToListAsync(ct);
+    public Task<IReadOnlyList<Order>> GetByUserIdAsync(string userId, CancellationToken ct = default)
+        => throw new NotImplementedException();
 
-    public async Task<PagedResult<Order>> GetPagedAsync(OrderStatus? status, string? search, int pageNumber, int pageSize, CancellationToken ct = default)
-    {
-        var query = DbSet.AsNoTracking().Include(o => o.User).AsQueryable();
+    public Task<PagedResult<Order>> GetPagedAsync(OrderStatus? status, string? search, int pageNumber, int pageSize, CancellationToken ct = default)
+        => throw new NotImplementedException();
 
-        if (status.HasValue)
-            query = query.Where(o => o.Status == status.Value);
+    public Task<IReadOnlyList<Order>> GetRecentAsync(int count, CancellationToken ct = default)
+        => throw new NotImplementedException();
 
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim();
-            query = query.Where(o => o.OrderNumber.Contains(term)
-                                  || o.ShipName.Contains(term)
-                                  || o.ShipPhone.Contains(term)
-                                  || (o.User.Email != null && o.User.Email.Contains(term)));
-        }
+    public Task<decimal> GetTotalSalesAsync(DateTime from, DateTime to, CancellationToken ct = default)
+        => throw new NotImplementedException();
 
-        var total = await query.CountAsync(ct);
-
-        var items = await query
-            .OrderByDescending(o => o.OrderDate)
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(ct);
-
-        return new PagedResult<Order>(items, total, pageNumber, pageSize);
-    }
-
-    public async Task<IReadOnlyList<Order>> GetRecentAsync(int count, CancellationToken ct = default)
-        => await DbSet
-            .AsNoTracking()
-            .Include(o => o.User)
-            .OrderByDescending(o => o.OrderDate)
-            .Take(count)
-            .ToListAsync(ct);
-
-    public async Task<decimal> GetTotalSalesAsync(DateTime from, DateTime to, CancellationToken ct = default)
-        => await DbSet
-            .Where(o => o.OrderDate >= from
-                     && o.OrderDate < to
-                     && o.Status != OrderStatus.Cancelled
-                     && o.Status != OrderStatus.Returned)
-            .SumAsync(o => (decimal?)o.TotalAmount, ct) ?? 0m;
-
-    public async Task<string> GenerateOrderNumberAsync(CancellationToken ct = default)
-    {
-        var prefix = $"TZ-{DateTime.UtcNow:yyyyMMdd}-";
-        var countToday = await DbSet.CountAsync(o => o.OrderNumber.StartsWith(prefix), ct);
-        return $"{prefix}{countToday + 1:D4}";
-    }
+    public Task<string> GenerateOrderNumberAsync(CancellationToken ct = default)
+        => throw new NotImplementedException();
 }

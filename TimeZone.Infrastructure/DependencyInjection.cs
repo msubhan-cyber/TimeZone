@@ -28,12 +28,15 @@ public static class DependencyInjection
             .AddDefaultTokenProviders();
 
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddScoped<IReturnRequestRepository, ReturnRequestRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<IPaymentService, SimulatedPaymentService>();
 
         return services;

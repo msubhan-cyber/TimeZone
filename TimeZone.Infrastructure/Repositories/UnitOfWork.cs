@@ -11,12 +11,14 @@ public class UnitOfWork : IUnitOfWork
     public UnitOfWork(ApplicationDbContext context)
     {
         _context = context;
+        Products = new ProductRepository(context);
         Carts = new CartRepository(context);
         Orders = new OrderRepository(context);
         Reviews = new ReviewRepository(context);
         ReturnRequests = new ReturnRequestRepository(context);
     }
 
+    public IProductRepository Products { get; }
     public ICartRepository Carts { get; }
     public IOrderRepository Orders { get; }
     public IReviewRepository Reviews { get; }

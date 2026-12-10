@@ -1,10 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.DTOs.Carts;
 
-namespace TimeZone.Application.DTOs.Cart
+public record CartItemDto(
+    int Id,
+    int ProductId,
+    string ProductName,
+    string? ImageUrl,
+    decimal Price,
+    decimal UnitPrice,
+    int Quantity,
+    int StockAvailable,
+    decimal LineTotal)
 {
-    internal class CartItemDto
-    {
-    }
+    public bool ExceedsStock => Quantity > StockAvailable;
 }

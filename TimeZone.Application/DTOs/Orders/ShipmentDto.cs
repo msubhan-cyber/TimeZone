@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace TimeZone.Application.DTOs.Orders;
 
-namespace TimeZone.Application.DTOs.Orders
+public class ShipmentDto
 {
-    internal class ShipmentDto
-    {
-    }
+    public int OrderId { get; set; }
+    public string CourierName { get; set; } = string.Empty;
+    public string? TrackingNumber { get; set; }
+    public DateOnly? EstimatedDeliveryDate { get; set; }
+    public DateTime? ShippedAt { get; set; }
+    public DateTime? DeliveredAt { get; set; }
 }
