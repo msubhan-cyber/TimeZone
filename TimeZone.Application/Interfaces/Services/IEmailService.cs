@@ -4,7 +4,8 @@ using System.Text;
 
 namespace TimeZone.Application.Interfaces.Services
 {
-    internal interface IEmailService
+    public interface IEmailService
     {
+        Task SendAsync(string toEmail, string subject, string htmlBody);
     }
 }

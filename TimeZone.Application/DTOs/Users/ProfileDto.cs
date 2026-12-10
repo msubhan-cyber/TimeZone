@@ -4,7 +4,6 @@ using System.Text;
 
 namespace TimeZone.Application.DTOs.Users
 {
-    internal class ProfileDto
-    {
-    }
+    public record ProfileDto(string Id, string FullName, string Email, string? PhoneNumber,
+    IReadOnlyList<AddressDto> Addresses);
 }

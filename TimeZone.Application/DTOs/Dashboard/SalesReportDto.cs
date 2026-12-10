@@ -4,7 +4,6 @@ using System.Text;
 
 namespace TimeZone.Application.DTOs.Dashboard
 {
-    internal class SalesReportDto
-    {
-    }
+    public record SalesReportDto(DateTime From, DateTime To, int OrderCount,
+     decimal TotalSales, decimal AverageOrderValue);
 }

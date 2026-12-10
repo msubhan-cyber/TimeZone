@@ -4,7 +4,6 @@ using System.Text;
 
 namespace TimeZone.Application.DTOs.Users
 {
-    internal class CustomerDto
-    {
-    }
+    public record CustomerDto(string Id, string FullName, string Email, string? PhoneNumber,
+    bool IsActive, DateTime CreatedAt);
 }

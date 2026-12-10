@@ -4,7 +4,6 @@ using System.Text;
 
 namespace TimeZone.Application.DTOs.Catalog
 {
-    internal class BrandDto
-    {
-    }
+    public record BrandDto(int Id, string Name, string? LogoUrl, string? Description, bool IsActive);
+
 }

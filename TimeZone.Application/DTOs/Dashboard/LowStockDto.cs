@@ -4,7 +4,6 @@ using System.Text;
 
 namespace TimeZone.Application.DTOs.Dashboard
 {
-    internal class LowStockDto
-    {
-    }
+    public record LowStockDto(int ProductId, string Name, string SKU, int StockQuantity, int Threshold);
+
 }
