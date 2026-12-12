@@ -13,5 +13,10 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement
 
         b.Property(m => m.MovementType).HasConversion<byte>();
         b.Property(m => m.Note).HasMaxLength(250);
+
+        b.HasOne(m => m.Order)
+         .WithMany(o => o.StockMovements)
+         .HasForeignKey(m => m.OrderId)
+         .OnDelete(DeleteBehavior.Restrict);
     }
 }
