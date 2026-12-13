@@ -1,0 +1,86 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using global::TimeZone.Web.ViewModels.Admin
+@model InventoryIndexViewModel
+@{
+    ViewData["Title"] = "Inventory";
+}
+
+<h2 class="mb-4">Inventory</h2>
+
+<partial name="_Alerts" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Low Stock</h5>
+                @if (Model.LowStock.Count == 0)
+                {
+                    <p class="text-muted mb-0">All products have enough stock.</p>
+                }
+                else
+                {
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th class="text-center">Stock</th>
+                                <th class="text-center">Threshold</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.LowStock)
+                            {
+                                <tr class="@(p.StockQuantity == 0 ? "table-danger" : "table-warning")">
+                                    <td>@p.ProductId</td>
+                                    <td>@p.Name</td>
+                                    <td>@p.SKU</td>
+                                    <td class="text-center fw-bold">@p.StockQuantity</td>
+                                    <td class="text-center">@p.Threshold</td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="Index" asp-route-productId="@p.ProductId" class="btn btn-sm btn-dark">Restock</a>
+                                        <a asp-action="History" asp-route-id="@p.ProductId" asp-route-name="@p.Name" class="btn btn-sm btn-outline-dark">History</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Update Stock</h5>
+                <form method="post">
+                    <div class="mb-2">
+                        <label asp-for="Form.ProductId" class="form-label"></label>
+                        <input asp-for="Form.ProductId" type="number" min="1" class="form-control" />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Form.Quantity" class="form-label"></label>
+                        <input asp-for="Form.Quantity" type="number" class="form-control" />
+                        <div class="form-text">For an adjustment, use a minus number to remove stock (e.g. -2).</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.Note" class="form-label"></label>
+                        <input asp-for="Form.Note" class="form-control" placeholder="Supplier name, damaged units..." />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" asp-action="AddStock" class="btn btn-dark flex-fill">Add Stock</button>
+                        <button type="submit" asp-action="Adjust" class="btn btn-outline-dark flex-fill">Adjust</button>
+                    </div>
+                </form>
+                @if (Model.Form.ProductId > 0)
+                {
+                    <a asp-action="History" asp-route-id="@Model.Form.ProductId" class="btn btn-link px-0 mt-2">View history of product #@Model.Form.ProductId</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

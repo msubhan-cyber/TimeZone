@@ -1,0 +1,67 @@
+﻿@using global::TimeZone.Web.Extensions
+@model global::TimeZone.Application.DTOs.Returns.ReturnRequestDto
+@{
+    ViewData["Title"] = $"Return {Model.ReturnNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Return @Model.ReturnNumber</h2>
+        <span class="text-muted">Order @Model.OrderNumber · Requested @Model.RequestedAt.ToDisplay()</span>
+    </div>
+    <span class="badge fs-6 @Model.Status.BadgeClass()">@Model.Status</span>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Items</h5>
+                <table class="table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@((item.UnitPrice * item.Quantity).ToRupees())</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Details</h5>
+                <p class="mb-2"><strong>Reason:</strong><br />@Model.Reason</p>
+                <p class="mb-2"><strong>Refund status:</strong> @Model.RefundStatus</p>
+                @if (Model.RefundAmount is decimal amount)
+                {
+                    <p class="mb-2"><strong>Refund amount:</strong> @amount.ToRupees()</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.AdminRemarks))
+                {
+                    <p class="mb-2"><strong>Store remarks:</strong><br />@Model.AdminRemarks</p>
+                }
+                @if (Model.ProcessedAt is DateTime processedAt)
+                {
+                    <p class="mb-0 small text-muted">Last updated @processedAt.ToDisplay()</p>
+                }
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-link px-0">Back to my returns</a>
+    </div>
+</div>

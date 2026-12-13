@@ -1,0 +1,51 @@
+﻿@using global::TimeZone.Web.Extensions
+@model IReadOnlyList<global::TimeZone.Application.DTOs.Returns.ReturnRequestDto>
+@{
+    ViewData["Title"] = "My Returns";
+}
+
+<h2 class="mb-4">My Returns</h2>
+
+<partial name="_Alerts" />
+
+@if (Model.Count == 0)
+{
+    <div class="text-center py-5">
+        <p class="fs-5 text-muted">You have not requested any returns.</p>
+        <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-dark">Go to my orders</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Return #</th>
+                    <th>Order #</th>
+                    <th>Requested</th>
+                    <th>Items</th>
+                    <th>Status</th>
+                    <th class="text-end">Refund</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.ReturnNumber</td>
+                        <td>@r.OrderNumber</td>
+                        <td>@r.RequestedAt.ToDisplay()</td>
+                        <td>@r.Items.Sum(i => i.Quantity)</td>
+                        <td><span class="badge @r.Status.BadgeClass()">@r.Status</span></td>
+                        <td class="text-end">@(r.RefundAmount is decimal amount ? amount.ToRupees() : "-")</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

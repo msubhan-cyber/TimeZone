@@ -1,0 +1,209 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using global::TimeZone.Domain.Enums
+@using global::TimeZone.Web.Extensions
+@using global::TimeZone.Web.ViewModels.Admin
+@model AdminOrderDetailsViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = $"Order {order.OrderNumber}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-1">Order @order.OrderNumber</h2>
+        <span class="text-muted">@order.CustomerName · @order.CustomerEmail · @order.OrderDate.ToDisplay()</span>
+    </div>
+    <span class="badge fs-6 @order.Status.BadgeClass()">@order.Status</span>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Items</h5>
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.Items)
+                        {
+                            <tr>
+                                <td>
+                                    @item.ProductName
+                                    @if (item.HasWarranty)
+                                    {
+                                        <span class="badge bg-success ms-1">Warranty</span>
+                                    }
+                                </td>
+                                <td class="text-end">@item.UnitPrice.ToRupees()</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.LineTotal.ToRupees()</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">@order.SubTotal.ToRupees()</td></tr>
+                        @if (order.DiscountAmount > 0)
+                        {
+                            <tr><td colspan="3" class="text-end text-success">Discount</td><td class="text-end text-success">- @order.DiscountAmount.ToRupees()</td></tr>
+                        }
+                        <tr><td colspan="3" class="text-end">Delivery</td><td class="text-end">@order.DeliveryCharge.ToRupees()</td></tr>
+                        <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">@order.TotalAmount.ToRupees()</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Payments</h5>
+                @if (order.Payments.Count == 0)
+                {
+                    <p class="text-muted mb-0">No payments yet.</p>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr><th>Date</th><th>Method</th><th>Reference</th><th class="text-end">Amount</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in order.Payments)
+                            {
+                                <tr>
+                                    <td>@p.CreatedAt.ToDisplay()</td>
+                                    <td>@p.Method</td>
+                                    <td>@(p.TransactionRef ?? "-")</td>
+                                    <td class="text-end">@p.Amount.ToRupees()</td>
+                                    <td><span class="badge @p.Status.BadgeClass()">@p.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Status History</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var h in order.History.OrderByDescending(x => x.ChangedAt))
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>
+                                <span class="badge @h.Status.BadgeClass()">@h.Status</span>
+                                <span class="small ms-2">@h.Remarks</span>
+                            </span>
+                            <span class="small text-muted">@h.ChangedAt.ToDisplay()</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Deliver To</h5>
+                <p class="mb-1 fw-semibold">@order.ShipName</p>
+                <p class="mb-1">@order.ShipPhone</p>
+                <p class="mb-1">@order.ShipAddress</p>
+                <p class="mb-0">@order.ShipCity @order.ShipPostalCode</p>
+            </div>
+        </div>
+
+        @if (Model.AllowedStatuses.Count > 0)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Update Status</h5>
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" asp-for="StatusForm.OrderId" />
+                        <div class="mb-2">
+                            <select asp-for="StatusForm.NewStatus" class="form-select">
+                                @foreach (var s in Model.AllowedStatuses)
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input asp-for="StatusForm.Remarks" class="form-control" placeholder="Remarks (optional)" />
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">Update</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (Model.CanShip)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Ship Order</h5>
+                    <form asp-action="Ship" method="post">
+                        <input type="hidden" asp-for="ShipForm.OrderId" />
+                        <div class="mb-2">
+                            <label asp-for="ShipForm.CourierName" class="form-label"></label>
+                            <input asp-for="ShipForm.CourierName" class="form-control" placeholder="TCS, Leopards, M&P..." />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="ShipForm.TrackingNumber" class="form-label"></label>
+                            <input asp-for="ShipForm.TrackingNumber" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="ShipForm.EstimatedDeliveryDate" class="form-label"></label>
+                            <input asp-for="ShipForm.EstimatedDeliveryDate" type="date" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Mark as Shipped</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (order.Shipment is not null)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Shipment</h5>
+                    <p class="mb-1"><strong>Courier:</strong> @order.Shipment.CourierName</p>
+                    <p class="mb-1"><strong>Tracking #:</strong> @(order.Shipment.TrackingNumber ?? "-")</p>
+                    @if (order.Shipment.EstimatedDeliveryDate is DateOnly eta)
+                    {
+                        <p class="mb-1"><strong>Expected:</strong> @eta.ToString("dd MMM yyyy")</p>
+                    }
+                    @if (order.Shipment.DeliveredAt is DateTime deliveredAt)
+                    {
+                        <p class="mb-0"><strong>Delivered:</strong> @deliveredAt.ToDisplay()</p>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="d-grid gap-2">
+            @if (Model.CanMarkDelivered)
+            {
+                <form asp-action="MarkDelivered" asp-route-id="@order.Id" method="post">
+                    <button type="submit" class="btn btn-success w-100">Mark as Delivered</button>
+                </form>
+            }
+            @if (Model.CanMarkCodPaid)
+            {
+                <form asp-action="MarkCodPaid" asp-route-id="@order.Id" method="post">
+                    <button type="submit" class="btn btn-outline-success w-100">Cash Received (COD Paid)</button>
+                </form>
+            }
+            <a asp-action="Index" class="btn btn-link">Back to orders</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,204 @@
+﻿@using global::TimeZone.Domain.Enums
+@using global::TimeZone.Web.Extensions
+@using global::TimeZone.Web.ViewModels.Orders
+@model OrderDetailsViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = $"Order {order.OrderNumber}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-1">Order @order.OrderNumber</h2>
+        <span class="text-muted">Placed on @order.OrderDate.ToDisplay()</span>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge fs-6 @order.Status.BadgeClass()">@order.Status</span>
+    </div>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Items</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in order.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@(item.ImageUrl ?? "https://placehold.co/64x64?text=Watch")" alt="@item.ProductName"
+                                                 width="56" height="56" class="rounded border object-fit-cover" />
+                                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                                               class="text-decoration-none text-dark">@item.ProductName</a>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">@item.UnitPrice.ToRupees()</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">@item.LineTotal.ToRupees()</td>
+                                    <td class="text-end text-nowrap">
+                                        @if (item.CanReview)
+                                        {
+                                            <a asp-controller="Reviews" asp-action="Create" asp-route-orderItemId="@item.Id" asp-route-orderId="@order.Id"
+                                               class="btn btn-sm btn-outline-primary">Write review</a>
+                                        }
+                                        @if (item.HasWarranty)
+                                        {
+                                            <a asp-controller="Warranties" asp-action="Index"
+                                               class="btn btn-sm btn-outline-success">Warranty</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @if (order.Payments.Count > 0)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Payments</h5>
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th class="text-end">Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var payment in order.Payments)
+                            {
+                                <tr>
+                                    <td>@payment.CreatedAt.ToDisplay()</td>
+                                    <td>@payment.Method.PaymentLabel()</td>
+                                    <td>@(payment.TransactionRef ?? "-")</td>
+                                    <td class="text-end">@payment.Amount.ToRupees()</td>
+                                    <td><span class="badge @payment.Status.BadgeClass()">@payment.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        @if (order.CanRetryPayment)
+        {
+            <div class="card shadow-sm border-warning mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-1">Complete your payment</h5>
+                    <p class="text-muted small">Your order is waiting for payment. Enter your card details to try again.</p>
+                    <form asp-action="RetryPayment" asp-route-id="@order.Id" method="post" class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Payment.CardHolderName" class="form-label"></label>
+                            <input asp-for="Payment.CardHolderName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Payment.CardNumber" class="form-label"></label>
+                            <input asp-for="Payment.CardNumber" class="form-control" inputmode="numeric" />
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Payment.ExpiryMonth" class="form-label"></label>
+                            <input asp-for="Payment.ExpiryMonth" type="number" min="1" max="12" class="form-control" placeholder="MM" />
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Payment.ExpiryYear" class="form-label"></label>
+                            <input asp-for="Payment.ExpiryYear" type="number" min="2000" max="2100" class="form-control" placeholder="YYYY" />
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Payment.Cvv" class="form-label"></label>
+                            <input asp-for="Payment.Cvv" type="password" maxlength="4" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-warning">Pay @order.TotalAmount.ToRupees()</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Summary</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <span>@order.SubTotal.ToRupees()</span>
+                </div>
+                @if (order.DiscountAmount > 0)
+                {
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Discount</span>
+                        <span>- @order.DiscountAmount.ToRupees()</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Delivery</span>
+                    <span>@order.DeliveryCharge.ToRupees()</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-2">
+                    <span>Total</span>
+                    <span>@order.TotalAmount.ToRupees()</span>
+                </div>
+                <div class="d-flex justify-content-between small text-muted">
+                    <span>@order.PaymentMethod.PaymentLabel()</span>
+                    @if (order.LatestPaymentStatus is PaymentStatus paymentStatus)
+                    {
+                        <span class="badge @paymentStatus.BadgeClass()">@paymentStatus</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Delivery Address</h5>
+                <p class="mb-1 fw-semibold">@order.ShipName</p>
+                <p class="mb-1">@order.ShipPhone</p>
+                <p class="mb-1">@order.ShipAddress</p>
+                <p class="mb-0">@order.ShipCity @order.ShipPostalCode</p>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a asp-action="Track" asp-route-id="@order.Id" class="btn btn-dark">Track order</a>
+
+            @if (order.CanReturn)
+            {
+                <a asp-controller="Returns" asp-action="Create" asp-route-orderId="@order.Id" class="btn btn-outline-dark">Request a return</a>
+            }
+
+            @if (order.CanCancel)
+            {
+                <form asp-action="Cancel" asp-route-id="@order.Id" method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    <button type="submit" class="btn btn-outline-danger w-100">Cancel order</button>
+                </form>
+            }
+
+            <a asp-action="Index" class="btn btn-link">Back to my orders</a>
+        </div>
+    </div>
+</div>
