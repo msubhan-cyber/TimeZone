@@ -25,16 +25,13 @@ public class OrderService : IOrderService
         _settings = settings;
     }
 
-    public async Task<Result<PlaceOrderResultDto>> PlaceOrderAsync(string userId, CheckoutDto dto, CancellationToken ct = default)
+    public async Task<Result<PlaceOrderResultDto>> PlaceOrderAsync(string userId, CheckoutDto dto, PaymentUrlsDto urls, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(dto.ShipName) ||
             string.IsNullOrWhiteSpace(dto.ShipPhone) ||
             string.IsNullOrWhiteSpace(dto.ShipAddress) ||
             string.IsNullOrWhiteSpace(dto.ShipCity))
             return Result.Failure<PlaceOrderResultDto>("Please enter the full delivery address.");
-
-        if (dto.PaymentMethod == PaymentMethod.Online && string.IsNullOrWhiteSpace(dto.CardNumber))
-            return Result.Failure<PlaceOrderResultDto>("Please enter your card details.");
 
         var cart = await _unitOfWork.Carts.GetByUserIdWithItemsAsync(userId, ct);
         if (cart is null || cart.Items.Count == 0)
@@ -95,9 +92,6 @@ public class OrderService : IOrderService
         order.TotalAmount = order.SubTotal - order.DiscountAmount + order.DeliveryCharge;
         order.StatusHistory.Add(new OrderStatusHistory { Status = OrderStatus.Pending, Remarks = "Order placed." });
 
-        var paymentSucceeded = false;
-        var message = "Your order has been placed. Please pay in cash on delivery.";
-
         if (dto.PaymentMethod == PaymentMethod.COD)
         {
             order.Payments.Add(new Payment
@@ -106,15 +100,6 @@ public class OrderService : IOrderService
                 Amount = order.TotalAmount,
                 Status = PaymentStatus.Pending
             });
-        }
-        else
-        {
-            var result = await _paymentService.ProcessAsync(ToPaymentRequest(dto, order.TotalAmount), ct);
-            AddPaymentAttempt(order, result);
-            paymentSucceeded = result.Succeeded;
-            message = result.Succeeded
-                ? "Payment successful. Your order has been confirmed."
-                : $"Your order was placed but the payment failed: {result.Message} You can retry the payment from your order page.";
         }
 
         foreach (var item in cart.Items.ToList())
@@ -125,26 +110,69 @@ public class OrderService : IOrderService
         await _unitOfWork.Orders.AddAsync(order, ct);
         await _unitOfWork.SaveChangesAsync(ct);
 
-        return Result.Success(new PlaceOrderResultDto(order.Id, order.OrderNumber, paymentSucceeded, message));
+        if (dto.PaymentMethod == PaymentMethod.COD)
+            return Result.Success(new PlaceOrderResultDto(order.Id, order.OrderNumber, null,
+                "Your order has been placed. Please pay in cash on delivery."));
+
+        var session = await StartOnlinePaymentAsync(order, urls, ct);
+
+        return session.Succeeded
+            ? Result.Success(new PlaceOrderResultDto(order.Id, order.OrderNumber, session.Value,
+                "Redirecting you to Safepay to complete the payment."))
+            : Result.Success(new PlaceOrderResultDto(order.Id, order.OrderNumber, null,
+                $"Your order was placed but the payment could not be started: {session.Error} You can pay from your order page."));
     }
 
-    public async Task<Result> RetryPaymentAsync(string userId, int orderId, PaymentRequestDto card, CancellationToken ct = default)
+    public async Task<Result<string>> RetryPaymentAsync(string userId, int orderId, PaymentUrlsDto urls, CancellationToken ct = default)
+    {
+        var order = await _unitOfWork.Orders.GetByIdWithDetailsAsync(orderId, ct);
+        if (order is null || order.UserId != userId)
+            return Result.Failure<string>("Order not found.");
+
+        if (!CanRetryPayment(order))
+            return Result.Failure<string>("This order does not need a payment.");
+
+        foreach (var pending in order.Payments.Where(p => p.Method == PaymentMethod.Online && p.Status == PaymentStatus.Pending))
+            pending.Status = PaymentStatus.Failed;
+
+        return await StartOnlinePaymentAsync(order, urls, ct);
+    }
+
+    public async Task<Result> ConfirmMyOrderPaymentAsync(string userId, int orderId, CancellationToken ct = default)
     {
         var order = await _unitOfWork.Orders.GetByIdWithDetailsAsync(orderId, ct);
         if (order is null || order.UserId != userId)
             return Result.Failure("Order not found.");
 
-        if (!CanRetryPayment(order))
-            return Result.Failure("This order does not need a payment.");
+        if (order.Payments.Any(p => p.Status == PaymentStatus.Paid))
+            return Result.Success();
 
-        card.OrderId = order.Id;
-        card.Amount = order.TotalAmount;
+        var payment = order.Payments
+            .Where(p => p.Method == PaymentMethod.Online && p.Status == PaymentStatus.Pending && p.TransactionRef != null)
+            .OrderByDescending(p => p.CreatedAt)
+            .FirstOrDefault();
 
-        var result = await _paymentService.ProcessAsync(card, ct);
-        AddPaymentAttempt(order, result);
-        await _unitOfWork.SaveChangesAsync(ct);
+        if (payment is null)
+            return Result.Failure("No payment was started for this order.");
 
-        return result.Succeeded ? Result.Success() : Result.Failure(result.Message);
+        return await ConfirmAsync(order, payment, ct);
+    }
+
+    public async Task<Result> ConfirmPaymentByTrackerAsync(string trackerToken, CancellationToken ct = default)
+    {
+        var payment = await _unitOfWork.Repository<Payment>().FirstOrDefaultAsync(p => p.TransactionRef == trackerToken, ct);
+        if (payment is null)
+            return Result.Failure("Payment not found.");
+
+        var order = await _unitOfWork.Orders.GetByIdWithDetailsAsync(payment.OrderId, ct);
+        if (order is null)
+            return Result.Failure("Order not found.");
+
+        var tracked = order.Payments.First(p => p.Id == payment.Id);
+        if (tracked.Status == PaymentStatus.Paid)
+            return Result.Success();
+
+        return await ConfirmAsync(order, tracked, ct);
     }
 
     public async Task<IReadOnlyList<OrderSummaryDto>> GetMyOrdersAsync(string userId, CancellationToken ct = default)
@@ -381,33 +409,57 @@ public class OrderService : IOrderService
         }
     }
 
-    private static void AddPaymentAttempt(Order order, PaymentResultDto result)
+    private async Task<Result<string>> StartOnlinePaymentAsync(Order order, PaymentUrlsDto urls, CancellationToken ct)
     {
+        var session = await _paymentService.CreateSessionAsync(new PaymentSessionRequestDto(
+            order.Id,
+            order.OrderNumber,
+            order.TotalAmount,
+            $"{urls.ReturnUrlBase.TrimEnd('/')}/{order.Id}",
+            $"{urls.CancelUrlBase.TrimEnd('/')}/{order.Id}"), ct);
+
+        if (!session.Succeeded || session.Value is null)
+        {
+            await _unitOfWork.SaveChangesAsync(ct);
+            return Result.Failure<string>(session.Error ?? "The payment gateway is not available.");
+        }
+
         order.Payments.Add(new Payment
         {
             Method = PaymentMethod.Online,
             Amount = order.TotalAmount,
-            Status = result.Succeeded ? PaymentStatus.Paid : PaymentStatus.Failed,
-            TransactionRef = result.TransactionRef,
-            PaidAt = result.Succeeded ? DateTime.UtcNow : null
+            Status = PaymentStatus.Pending,
+            TransactionRef = session.Value.TrackerToken
         });
 
-        if (result.Succeeded)
-        {
-            order.Status = OrderStatus.Confirmed;
-            order.StatusHistory.Add(new OrderStatusHistory { Status = OrderStatus.Confirmed, Remarks = "Online payment received." });
-        }
+        await _unitOfWork.SaveChangesAsync(ct);
+        return Result.Success(session.Value.CheckoutUrl);
     }
 
-    private static PaymentRequestDto ToPaymentRequest(CheckoutDto dto, decimal amount) => new()
+    private async Task<Result> ConfirmAsync(Order order, Payment payment, CancellationToken ct)
     {
-        Amount = amount,
-        CardHolderName = dto.CardHolderName ?? string.Empty,
-        CardNumber = dto.CardNumber ?? string.Empty,
-        ExpiryMonth = dto.ExpiryMonth ?? 0,
-        ExpiryYear = dto.ExpiryYear ?? 0,
-        Cvv = dto.Cvv ?? string.Empty
-    };
+        var paid = await _paymentService.IsPaidAsync(payment.TransactionRef!, ct);
+        if (!paid.Succeeded)
+            return Result.Failure(paid.Error ?? "Could not check the payment.");
+
+        if (!paid.Value)
+            return Result.Failure("The payment has not been completed yet.");
+
+        if (await _unitOfWork.Repository<Payment>().AnyAsync(p => p.Id == payment.Id && p.Status == PaymentStatus.Paid, ct))
+            return Result.Success();
+
+        payment.Status = PaymentStatus.Paid;
+        payment.PaidAt = DateTime.UtcNow;
+
+        if (order.Status == OrderStatus.Pending)
+        {
+            order.Status = OrderStatus.Confirmed;
+            order.StatusHistory.Add(new OrderStatusHistory { Status = OrderStatus.Confirmed, Remarks = "Online payment received via Safepay." });
+        }
+
+        await _unitOfWork.SaveChangesAsync(ct);
+        return Result.Success();
+    }
 
     private static bool CanRetryPayment(Order order)
         => order.PaymentMethod == PaymentMethod.Online

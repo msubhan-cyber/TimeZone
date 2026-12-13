@@ -102,36 +102,14 @@
             </div>
         }
 
-        @if (order.CanRetryPayment)
+                @if (order.CanRetryPayment)
         {
             <div class="card shadow-sm border-warning mb-4">
                 <div class="card-body">
                     <h5 class="card-title mb-1">Complete your payment</h5>
-                    <p class="text-muted small">Your order is waiting for payment. Enter your card details to try again.</p>
-                    <form asp-action="RetryPayment" asp-route-id="@order.Id" method="post" class="row g-3">
-                        <div class="col-md-6">
-                            <label asp-for="Payment.CardHolderName" class="form-label"></label>
-                            <input asp-for="Payment.CardHolderName" class="form-control" />
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="Payment.CardNumber" class="form-label"></label>
-                            <input asp-for="Payment.CardNumber" class="form-control" inputmode="numeric" />
-                        </div>
-                        <div class="col-4">
-                            <label asp-for="Payment.ExpiryMonth" class="form-label"></label>
-                            <input asp-for="Payment.ExpiryMonth" type="number" min="1" max="12" class="form-control" placeholder="MM" />
-                        </div>
-                        <div class="col-4">
-                            <label asp-for="Payment.ExpiryYear" class="form-label"></label>
-                            <input asp-for="Payment.ExpiryYear" type="number" min="2000" max="2100" class="form-control" placeholder="YYYY" />
-                        </div>
-                        <div class="col-4">
-                            <label asp-for="Payment.Cvv" class="form-label"></label>
-                            <input asp-for="Payment.Cvv" type="password" maxlength="4" class="form-control" />
-                        </div>
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-warning">Pay @order.TotalAmount.ToRupees()</button>
-                        </div>
+                    <p class="text-muted small">Your order is waiting for payment. You will be taken to Safepay to pay securely.</p>
+                    <form asp-action="RetryPayment" asp-route-id="@order.Id" method="post">
+                        <button type="submit" class="btn btn-warning">Pay @order.TotalAmount.ToRupees() with Safepay</button>
                     </form>
                 </div>
             </div>

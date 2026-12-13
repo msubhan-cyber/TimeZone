@@ -58,39 +58,10 @@
                     </div>
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="@PaymentMethod.Online" id="pmOnline" />
-                        <label class="form-check-label" for="pmOnline">Online (Debit / Credit Card)</label>
+                        <label class="form-check-label" for="pmOnline">Online (Card / Wallet via Safepay)</label>
                     </div>
 
-                    <div id="cardFields" class="border rounded p-3 bg-light @(Model.PaymentMethod == PaymentMethod.Online ? "" : "d-none")">
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <label asp-for="CardHolderName" class="form-label"></label>
-                                <input asp-for="CardHolderName" class="form-control" autocomplete="cc-name" />
-                                <span asp-validation-for="CardHolderName" class="text-danger small"></span>
-                            </div>
-                            <div class="col-12">
-                                <label asp-for="CardNumber" class="form-label"></label>
-                                <input asp-for="CardNumber" class="form-control" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" />
-                                <span asp-validation-for="CardNumber" class="text-danger small"></span>
-                            </div>
-                            <div class="col-4">
-                                <label asp-for="ExpiryMonth" class="form-label"></label>
-                                <input asp-for="ExpiryMonth" type="number" min="1" max="12" class="form-control" placeholder="MM" />
-                                <span asp-validation-for="ExpiryMonth" class="text-danger small"></span>
-                            </div>
-                            <div class="col-4">
-                                <label asp-for="ExpiryYear" class="form-label"></label>
-                                <input asp-for="ExpiryYear" type="number" min="2000" max="2100" class="form-control" placeholder="YYYY" />
-                                <span asp-validation-for="ExpiryYear" class="text-danger small"></span>
-                            </div>
-                            <div class="col-4">
-                                <label asp-for="Cvv" class="form-label"></label>
-                                <input asp-for="Cvv" type="password" maxlength="4" class="form-control" autocomplete="cc-csc" />
-                                <span asp-validation-for="Cvv" class="text-danger small"></span>
-                            </div>
-                        </div>
-                        <p class="small text-muted mt-2 mb-0">This is a simulated payment. Cards ending in 0000 are declined.</p>
-                    </div>
+                    <p class="small text-muted mb-0">With Online payment you will be taken to Safepay to pay by card or wallet. Your order is confirmed after the payment.</p>
                 </div>
             </div>
         </div>
@@ -138,11 +109,4 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.querySelectorAll('input[name="PaymentMethod"]').forEach(function (radio) {
-            radio.addEventListener('change', function () {
-                document.getElementById('cardFields').classList.toggle('d-none', this.value !== 'Online');
-            });
-        });
-    </script>
 }

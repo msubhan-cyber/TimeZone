@@ -60,24 +60,14 @@ public class OrdersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RetryPayment(int id, [Bind(Prefix = "Payment")] RetryPaymentViewModel payment, CancellationToken ct)
+    public async Task<IActionResult> RetryPayment(int id, CancellationToken ct)
     {
-        if (!ModelState.IsValid)
-        {
-            TempData["Error"] = string.Join(" ", ModelState.Values
-                .SelectMany(v => v.Errors)
-                .Select(e => e.ErrorMessage)
-                .Distinct());
-            return RedirectToAction(nameof(Details), new { id });
-        }
+        var result = await _orderService.RetryPaymentAsync(User.GetUserId(), id, Request.PaymentUrls(), ct);
 
-        var result = await _orderService.RetryPaymentAsync(User.GetUserId(), id, payment.ToDto(), ct);
+        if (result.Succeeded && result.Value is not null)
+            return Redirect(result.Value);
 
-        if (result.Succeeded)
-            TempData["Success"] = "Payment successful. Your order has been confirmed.";
-        else
-            TempData["Error"] = result.Error;
-
+        TempData["Error"] = result.Error;
         return RedirectToAction(nameof(Details), new { id });
     }
 }

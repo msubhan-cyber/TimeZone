@@ -8,8 +8,10 @@ namespace TimeZone.Application.Interfaces.Services;
 
 public interface IOrderService
 {
-    Task<Result<PlaceOrderResultDto>> PlaceOrderAsync(string userId, CheckoutDto dto, CancellationToken ct = default);
-    Task<Result> RetryPaymentAsync(string userId, int orderId, PaymentRequestDto card, CancellationToken ct = default);
+    Task<Result<PlaceOrderResultDto>> PlaceOrderAsync(string userId, CheckoutDto dto, PaymentUrlsDto urls, CancellationToken ct = default);
+    Task<Result<string>> RetryPaymentAsync(string userId, int orderId, PaymentUrlsDto urls, CancellationToken ct = default);
+    Task<Result> ConfirmMyOrderPaymentAsync(string userId, int orderId, CancellationToken ct = default);
+    Task<Result> ConfirmPaymentByTrackerAsync(string trackerToken, CancellationToken ct = default);
     Task<IReadOnlyList<OrderSummaryDto>> GetMyOrdersAsync(string userId, CancellationToken ct = default);
     Task<OrderDetailsDto?> GetMyOrderAsync(string userId, int orderId, CancellationToken ct = default);
     Task<OrderTrackingDto?> TrackAsync(string userId, int orderId, CancellationToken ct = default);

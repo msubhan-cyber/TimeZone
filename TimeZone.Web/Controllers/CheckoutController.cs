@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TimeZone.Application.Interfaces.Services;
 using TimeZone.Domain.Constants;
-using TimeZone.Domain.Enums;
 using TimeZone.Web.Extensions;
 using TimeZone.Web.ViewModels.Checkout;
 
@@ -55,7 +54,7 @@ public class CheckoutController : Controller
             return View(model);
         }
 
-        var result = await _orderService.PlaceOrderAsync(userId, model.ToDto(), ct);
+        var result = await _orderService.PlaceOrderAsync(userId, model.ToDto(), Request.PaymentUrls(), ct);
 
         if (!result.Succeeded || result.Value is null)
         {
@@ -68,10 +67,32 @@ public class CheckoutController : Controller
         }
 
         var placed = result.Value;
-        var paymentFailed = model.PaymentMethod == PaymentMethod.Online && !placed.PaymentSucceeded;
-        TempData[paymentFailed ? "Warning" : "Success"] = placed.Message;
 
+        if (placed.PaymentUrl is not null)
+            return Redirect(placed.PaymentUrl);
+
+        TempData[placed.Message.Contains("could not", StringComparison.OrdinalIgnoreCase) ? "Warning" : "Success"] = placed.Message;
         return RedirectToAction(nameof(Confirmation), new { id = placed.OrderId });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> PaymentReturn(int id, CancellationToken ct)
+    {
+        var result = await _orderService.ConfirmMyOrderPaymentAsync(User.GetUserId(), id, ct);
+
+        if (result.Succeeded)
+            TempData["Success"] = "Payment successful. Your order has been confirmed.";
+        else
+            TempData["Warning"] = $"{result.Error} If you have paid, your order will be confirmed in a moment.";
+
+        return RedirectToAction(nameof(Confirmation), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult PaymentCancelled(int id)
+    {
+        TempData["Warning"] = "Payment was cancelled. Your order is saved, you can pay from this page.";
+        return RedirectToAction("Details", "Orders", new { id });
     }
 
     [HttpGet]
