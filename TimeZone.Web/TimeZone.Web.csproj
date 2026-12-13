@@ -35,7 +35,6 @@
     <Folder Include="Areas\Admin\Views\Reviews\" />
     <Folder Include="Areas\Admin\Views\Orders\" />
     <Folder Include="Areas\Admin\Views\Products\" />
-    <Folder Include="Views\Account\" />
     <Folder Include="Views\Compare\" />
     <Folder Include="Views\Cart\" />
     <Folder Include="Views\Checkout\" />

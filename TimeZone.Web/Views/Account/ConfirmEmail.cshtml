@@ -1,0 +1,19 @@
+﻿@model bool
+@{
+    ViewData["Title"] = "Confirm email";
+}
+
+<div class="text-center py-5">
+    @if (Model)
+    {
+        <h2>Email confirmed</h2>
+        <p>Your account is active. You can log in now.</p>
+        <a asp-action="Login" class="btn btn-dark">Log in</a>
+    }
+    else
+    {
+        <h2>Confirmation failed</h2>
+        <p>The link is invalid or has expired.</p>
+        <a asp-action="Register" class="btn btn-dark">Register again</a>
+    }
+</div>
