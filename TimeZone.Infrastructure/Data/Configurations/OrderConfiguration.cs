@@ -38,11 +38,5 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
          .WithOne(s => s.Order)
          .HasForeignKey<Shipment>(s => s.OrderId)
          .OnDelete(DeleteBehavior.Restrict);
-
-        b.HasMany(o => o.StockMovements)
-         .WithOne()
-         .HasForeignKey(m => m.OrderId)
-         .IsRequired(false)
-         .OnDelete(DeleteBehavior.Restrict);
     }
 }
