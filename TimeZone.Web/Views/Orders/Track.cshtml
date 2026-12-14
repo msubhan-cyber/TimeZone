@@ -1,0 +1,102 @@
+﻿@using global::TimeZone.Domain.Enums
+@using global::TimeZone.Web.Extensions
+@using global::TimeZone.Web.ViewModels.Orders
+@model TrackOrderViewModel
+@{
+    var tracking = Model.Tracking;
+    ViewData["Title"] = $"Track {tracking.OrderNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Track Order @tracking.OrderNumber</h2>
+    <span class="badge fs-6 @tracking.CurrentStatus.BadgeClass()">@tracking.CurrentStatus</span>
+</div>
+
+@if (Model.IsStopped)
+{
+    <div class="alert alert-danger">This order was @tracking.CurrentStatus.ToString().ToLower().</div>
+}
+else
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between text-center">
+                @foreach (var step in TrackOrderViewModel.Steps)
+                {
+                    var reached = Model.IsReached(step);
+                    var at = Model.ReachedAt(step);
+                    <div class="flex-fill">
+                        <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-2 @(reached ? "bg-success text-white" : "bg-light text-muted border")"
+                             style="width: 40px; height: 40px;">
+                            @(reached ? "✓" : (Array.IndexOf(TrackOrderViewModel.Steps, step) + 1).ToString())
+                        </div>
+                        <div class="fw-semibold @(reached ? "" : "text-muted")">@step</div>
+                        @if (at is DateTime time)
+                        {
+                            <div class="small text-muted">@time.ToDisplay()</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Shipment</h5>
+                @if (tracking.Shipment is null)
+                {
+                    <p class="text-muted mb-0">Your order has not been shipped yet.</p>
+                }
+                else
+                {
+                    <p class="mb-1"><strong>Courier:</strong> @tracking.Shipment.CourierName</p>
+                    <p class="mb-1"><strong>Tracking #:</strong> @(tracking.Shipment.TrackingNumber ?? "-")</p>
+                    @if (tracking.Shipment.EstimatedDeliveryDate is DateOnly eta)
+                    {
+                        <p class="mb-1"><strong>Expected:</strong> @eta.ToString("dd MMM yyyy")</p>
+                    }
+                    @if (tracking.Shipment.ShippedAt is DateTime shippedAt)
+                    {
+                        <p class="mb-1"><strong>Shipped:</strong> @shippedAt.ToDisplay()</p>
+                    }
+                    @if (tracking.Shipment.DeliveredAt is DateTime deliveredAt)
+                    {
+                        <p class="mb-0"><strong>Delivered:</strong> @deliveredAt.ToDisplay()</p>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">History</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var h in tracking.History.OrderByDescending(x => x.ChangedAt))
+                    {
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge @h.Status.BadgeClass()">@h.Status</span>
+                                <span class="small text-muted">@h.ChangedAt.ToDisplay()</span>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(h.Remarks))
+                            {
+                                <div class="small mt-1">@h.Remarks</div>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Details" asp-route-id="@tracking.OrderId" class="btn btn-outline-dark">Order details</a>
+    <a asp-action="Index" class="btn btn-link">Back to my orders</a>
+</div>

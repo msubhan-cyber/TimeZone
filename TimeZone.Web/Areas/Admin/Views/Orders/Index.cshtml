@@ -1,0 +1,91 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using global::TimeZone.Domain.Enums
+@using global::TimeZone.Web.Extensions
+@model global::TimeZone.Application.Common.PagedResult<global::TimeZone.Application.DTOs.Orders.OrderSummaryDto>
+@{
+    ViewData["Title"] = "Orders";
+    var currentStatus = ViewBag.Status as OrderStatus?;
+    var search = ViewBag.Search as string;
+}
+
+<h2 class="mb-4">Orders</h2>
+
+<partial name="_Alerts" />
+
+<form method="get" asp-action="Index" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(currentStatus == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-5">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Search by order number or customer name" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-dark w-100">Filter</button>
+    </div>
+    <div class="col-md-2">
+        <a asp-action="Index" class="btn btn-outline-secondary w-100">Reset</a>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">No orders found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Payment</th>
+                    <th class="text-end">Total</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@order.OrderNumber</td>
+                        <td>@order.OrderDate.ToDisplay()</td>
+                        <td>@order.CustomerName</td>
+                        <td>@order.ItemCount</td>
+                        <td>@order.PaymentMethod</td>
+                        <td class="text-end">@order.TotalAmount.ToRupees()</td>
+                        <td><span class="badge @order.Status.BadgeClass()">@order.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-dark">Manage</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Page @Model.PageNumber of @Model.TotalPages · @Model.TotalCount orders</span>
+        <nav>
+            <ul class="pagination mb-0">
+                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber - 1)"
+                       asp-route-status="@currentStatus" asp-route-search="@search">Previous</a>
+                </li>
+                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber + 1)"
+                       asp-route-status="@currentStatus" asp-route-search="@search">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}

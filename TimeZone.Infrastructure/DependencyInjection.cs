@@ -6,6 +6,7 @@ using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Application.Interfaces.Services;
 using TimeZone.Domain.Entities.Identity;
 using TimeZone.Infrastructure.Data;
+using TimeZone.Infrastructure.Payments;
 using TimeZone.Infrastructure.Repositories;
 using TimeZone.Infrastructure.Services;
 
@@ -37,7 +38,8 @@ public static class DependencyInjection
 
         services.AddScoped<IFileStorageService, LocalFileStorageService>();
         services.AddScoped<IEmailService, EmailService>();
-        services.AddScoped<IPaymentService, SimulatedPaymentService>();
+        services.Configure<SafepayOptions>(configuration.GetSection(SafepayOptions.SectionName));
+        services.AddHttpClient<IPaymentService, SafepayPaymentService>();
 
         return services;
     }

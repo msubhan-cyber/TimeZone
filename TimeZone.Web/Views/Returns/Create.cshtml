@@ -1,0 +1,77 @@
+﻿@using global::TimeZone.Web.Extensions
+@using global::TimeZone.Web.ViewModels.Returns
+@model CreateReturnViewModel
+@{
+    ViewData["Title"] = "Request a Return";
+}
+
+<h2 class="mb-1">Request a Return</h2>
+<p class="text-muted mb-4">Order @Model.OrderNumber</p>
+
+<partial name="_Alerts" />
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="OrderId" />
+    <input type="hidden" asp-for="OrderNumber" />
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Select items to return</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-center">Can return</th>
+                            <th style="width: 140px;">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="hidden" asp-for="Items[i].OrderItemId" />
+                                    <input type="hidden" asp-for="Items[i].ProductName" />
+                                    <input type="hidden" asp-for="Items[i].ImageUrl" />
+                                    <input type="hidden" asp-for="Items[i].UnitPrice" />
+                                    <input type="hidden" asp-for="Items[i].MaxQuantity" />
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@(Model.Items[i].ImageUrl ?? "https://placehold.co/64x64?text=Watch")" alt="@Model.Items[i].ProductName"
+                                             width="56" height="56" class="rounded border object-fit-cover" />
+                                        <span>@Model.Items[i].ProductName</span>
+                                    </div>
+                                </td>
+                                <td class="text-end">@Model.Items[i].UnitPrice.ToRupees()</td>
+                                <td class="text-center">@Model.Items[i].MaxQuantity</td>
+                                <td>
+                                    <input asp-for="Items[i].Quantity" type="number" min="0" max="@Model.Items[i].MaxQuantity"
+                                           class="form-control form-control-sm" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <label asp-for="Reason" class="form-label fw-semibold"></label>
+            <textarea asp-for="Reason" class="form-control" rows="3" placeholder="e.g. The strap is damaged, wrong colour received..."></textarea>
+            <span asp-validation-for="Reason" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-dark">Submit return request</button>
+        <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

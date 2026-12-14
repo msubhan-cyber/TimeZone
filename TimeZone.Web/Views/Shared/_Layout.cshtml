@@ -27,7 +27,11 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
-                    <partial name="_LoginPartial" />
+                    <ul class="navbar-nav">
+                        <li class="nav-item me-3">
+                            @await Component.InvokeAsync("CartCount")
+                        </li>
+                    </ul>
                 </div>
             </div>
         </nav>

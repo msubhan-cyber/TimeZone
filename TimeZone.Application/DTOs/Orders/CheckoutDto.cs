@@ -11,12 +11,6 @@ public class CheckoutDto
     public string? ShipPostalCode { get; set; }
 
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.COD;
-
-    public string? CardHolderName { get; set; }
-    public string? CardNumber { get; set; }
-    public int? ExpiryMonth { get; set; }
-    public int? ExpiryYear { get; set; }
-    public string? Cvv { get; set; }
 }
 
-public record PlaceOrderResultDto(int OrderId, string OrderNumber, bool PaymentSucceeded, string Message);
+public record PlaceOrderResultDto(int OrderId, string OrderNumber, string? PaymentUrl, string Message);

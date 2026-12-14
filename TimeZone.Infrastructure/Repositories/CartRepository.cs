@@ -1,4 +1,5 @@
-﻿using TimeZone.Application.Interfaces.Repositories;
+﻿using Microsoft.EntityFrameworkCore;
+using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Domain.Entities.Shopping;
 using TimeZone.Infrastructure.Data;
 
@@ -11,11 +12,18 @@ public class CartRepository : GenericRepository<Cart>, ICartRepository
     }
 
     public Task<Cart?> GetByUserIdAsync(string userId, CancellationToken ct = default)
-        => throw new NotImplementedException();
+        => DbSet.FirstOrDefaultAsync(c => c.UserId == userId, ct);
 
     public Task<Cart?> GetByUserIdWithItemsAsync(string userId, CancellationToken ct = default)
-        => throw new NotImplementedException();
+        => DbSet
+            .Include(c => c.Items)
+                .ThenInclude(i => i.Product)
+                    .ThenInclude(p => p.Images)
+            .FirstOrDefaultAsync(c => c.UserId == userId, ct);
 
-    public Task<int> GetItemCountAsync(string userId, CancellationToken ct = default)
-        => throw new NotImplementedException();
+    public async Task<int> GetItemCountAsync(string userId, CancellationToken ct = default)
+        => await DbSet
+            .Where(c => c.UserId == userId)
+            .SelectMany(c => c.Items)
+            .SumAsync(i => (int?)i.Quantity, ct) ?? 0;
 }

@@ -1,0 +1,51 @@
+﻿@using global::TimeZone.Web.Extensions
+@model IReadOnlyList<global::TimeZone.Application.DTOs.Warranties.WarrantyDto>
+@{
+    ViewData["Title"] = "My Warranties";
+}
+
+<h2 class="mb-4">My Warranties</h2>
+
+<partial name="_Alerts" />
+
+@if (Model.Count == 0)
+{
+    <div class="text-center py-5">
+        <p class="fs-5 text-muted">You have no warranties yet.</p>
+        <p class="text-muted">A warranty is issued when a watch with a warranty policy is delivered to you.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Warranty #</th>
+                    <th>Product</th>
+                    <th>Order #</th>
+                    <th>Policy</th>
+                    <th>Valid until</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@w.WarrantyNumber</td>
+                        <td>@w.ProductName</td>
+                        <td>@w.OrderNumber</td>
+                        <td>@w.PolicyName</td>
+                        <td>@w.EndDate.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge @w.Status.BadgeClass()">@w.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@w.Id" class="btn btn-sm btn-outline-dark">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

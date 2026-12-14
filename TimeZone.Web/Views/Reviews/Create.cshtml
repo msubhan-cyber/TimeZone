@@ -1,0 +1,60 @@
+﻿@using global::TimeZone.Web.ViewModels.Reviews
+@model CreateReviewViewModel
+@{
+    ViewData["Title"] = "Write a Review";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2 class="mb-4">Write a Review</h2>
+
+        <partial name="_Alerts" />
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <img src="@(Model.ImageUrl ?? "https://placehold.co/80x80?text=Watch")" alt="@Model.ProductName"
+                         width="72" height="72" class="rounded border object-fit-cover" />
+                    <div>
+                        <div class="fw-semibold">@Model.ProductName</div>
+                        <div class="small text-muted">Order @Model.OrderNumber</div>
+                    </div>
+                </div>
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <input type="hidden" asp-for="OrderId" />
+                    <input type="hidden" asp-for="OrderItemId" />
+
+                    <div class="mb-3">
+                        <label class="form-label d-block">Rating</label>
+                        <div class="btn-group" role="group" aria-label="Rating">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <input type="radio" class="btn-check" name="Rating" id="star@(star)" value="@star"
+                                       autocomplete="off" @(Model.Rating == star ? "checked" : "") />
+                                <label class="btn btn-outline-warning" for="star@(star)">@star ★</label>
+                            }
+                        </div>
+                        <div><span asp-validation-for="Rating" class="text-danger small"></span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Comment" class="form-label"></label>
+                        <textarea asp-for="Comment" class="form-control" rows="4" placeholder="What did you like or dislike about this watch?"></textarea>
+                        <span asp-validation-for="Comment" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark">Submit review</button>
+                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-link">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

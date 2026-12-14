@@ -1,0 +1,75 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using global::TimeZone.Domain.Enums
+@using global::TimeZone.Web.Extensions
+@model global::TimeZone.Application.Common.PagedResult<global::TimeZone.Application.DTOs.Returns.ReturnRequestDto>
+@{
+    ViewData["Title"] = "Returns";
+    var currentStatus = ViewBag.Status as ReturnStatus?;
+}
+
+<h2 class="mb-4">Return Requests</h2>
+
+<partial name="_Alerts" />
+
+<div class="mb-4 d-flex flex-wrap gap-2">
+    <a asp-action="Index" class="btn btn-sm @(currentStatus is null ? "btn-dark" : "btn-outline-dark")">All</a>
+    @foreach (var s in Enum.GetValues<ReturnStatus>())
+    {
+        <a asp-action="Index" asp-route-status="@s" class="btn btn-sm @(currentStatus == s ? "btn-dark" : "btn-outline-dark")">@s</a>
+    }
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">No return requests found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Return #</th>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Requested</th>
+                    <th class="text-center">Items</th>
+                    <th>Status</th>
+                    <th class="text-end">Refund</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.ReturnNumber</td>
+                        <td>@r.OrderNumber</td>
+                        <td>@r.CustomerName</td>
+                        <td>@r.RequestedAt.ToDisplay()</td>
+                        <td class="text-center">@r.Items.Sum(i => i.Quantity)</td>
+                        <td><span class="badge @r.Status.BadgeClass()">@r.Status</span></td>
+                        <td class="text-end">@(r.RefundAmount is decimal amount ? amount.ToRupees() : "-")</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">Manage</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Page @Model.PageNumber of @Model.TotalPages · @Model.TotalCount requests</span>
+        <nav>
+            <ul class="pagination mb-0">
+                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber - 1)" asp-route-status="@currentStatus">Previous</a>
+                </li>
+                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber + 1)" asp-route-status="@currentStatus">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}
