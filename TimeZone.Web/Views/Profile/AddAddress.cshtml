@@ -1,0 +1,16 @@
+﻿@model AddressDto
+@{
+    ViewData["Title"] = "Add address";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h2 class="mb-4">Add address</h2>
+        <form asp-action="AddAddress" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_AddressFields" model="Model" />
+            <button type="submit" class="btn btn-dark">Save</button>
+            <a asp-action="Addresses" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

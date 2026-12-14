@@ -44,7 +44,6 @@
     <Folder Include="Views\Orders\" />
     <Folder Include="Views\Wishlist\" />
     <Folder Include="Views\Products\" />
-    <Folder Include="Views\Profile\" />
     <Folder Include="wwwroot\images\products\" />
   </ItemGroup>
 

@@ -1,0 +1,32 @@
+﻿@model ProfileDto
+@{
+    ViewData["Title"] = "Edit profile";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h2 class="mb-4">Edit profile</h2>
+
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <form asp-action="Edit" method="post">
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input class="form-control" value="@Model.Email" disabled />
+            </div>
+            <div class="mb-3">
+                <label for="fullName" class="form-label">Full name</label>
+                <input id="fullName" name="fullName" class="form-control" value="@Model.FullName" maxlength="100" required />
+            </div>
+            <div class="mb-3">
+                <label for="phoneNumber" class="form-label">Phone number</label>
+                <input id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" maxlength="20" />
+            </div>
+            <button type="submit" class="btn btn-dark">Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

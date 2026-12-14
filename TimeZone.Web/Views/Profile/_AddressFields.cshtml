@@ -1,0 +1,30 @@
+﻿@model AddressDto
+
+<div class="mb-3">
+    <label for="RecipientName" class="form-label">Recipient name</label>
+    <input id="RecipientName" name="RecipientName" class="form-control" value="@Model.RecipientName" maxlength="100" required />
+</div>
+<div class="mb-3">
+    <label for="Phone" class="form-label">Phone</label>
+    <input id="Phone" name="Phone" class="form-control" value="@Model.Phone" maxlength="20" required />
+</div>
+<div class="mb-3">
+    <label for="AddressLine" class="form-label">Address</label>
+    <input id="AddressLine" name="AddressLine" class="form-control" value="@Model.AddressLine" maxlength="250" required />
+</div>
+<div class="mb-3">
+    <label for="City" class="form-label">City</label>
+    <input id="City" name="City" class="form-control" value="@Model.City" maxlength="80" required />
+</div>
+<div class="mb-3">
+    <label for="Province" class="form-label">Province</label>
+    <input id="Province" name="Province" class="form-control" value="@Model.Province" maxlength="80" />
+</div>
+<div class="mb-3">
+    <label for="PostalCode" class="form-label">Postal code</label>
+    <input id="PostalCode" name="PostalCode" class="form-control" value="@Model.PostalCode" maxlength="20" />
+</div>
+<div class="form-check mb-3">
+    <input type="checkbox" id="IsDefault" name="IsDefault" value="true" class="form-check-input" @(Model.IsDefault ? "checked" : "") />
+    <label for="IsDefault" class="form-check-label">Make this my default address</label>
+</div>
