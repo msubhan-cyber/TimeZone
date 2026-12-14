@@ -4,4 +4,4 @@ using System.Text;
 
 namespace TimeZone.Domain.Enums;
 
-public enum OrderStatus { Pending, Confirmed, Shipped, Delivered, Cancelled,Returned }
+public enum OrderStatus { Pending, Confirmed, Processing, Shipped, Delivered, Cancelled, Returned }
