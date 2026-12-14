@@ -4,4 +4,4 @@ using System.Text;
 
 namespace TimeZone.Domain.Enums;
 
-public enum ProductType { Analog, Digital, Smart, Hybrid, Accessory }
+public enum ProductType { Watch, Accessory }

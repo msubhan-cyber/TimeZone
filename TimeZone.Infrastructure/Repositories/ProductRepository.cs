@@ -1,4 +1,5 @@
-﻿using TimeZone.Application.Common;
+﻿using Microsoft.EntityFrameworkCore;
+using TimeZone.Application.Common;
 using TimeZone.Application.DTOs.Catalog;
 using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Domain.Entities.Catalog;
@@ -15,24 +16,97 @@ public class ProductRepository : IProductRepository
         _context = context;
     }
 
-    public Task<Product?> GetByIdAsync(int id)
-        => throw new NotImplementedException();
+    // Used by B (cart, checkout): price, discount, stock and primary image
+    public async Task<Product?> GetByIdAsync(int id)
+        => await _context.Products
+            .Include(p => p.Images)
+            .FirstOrDefaultAsync(p => p.Id == id);
 
-    public Task<Product?> GetDetailsAsync(int id)
-        => throw new NotImplementedException();
+    // Product details page and admin edit form
+    public async Task<Product?> GetDetailsAsync(int id)
+        => await _context.Products
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
+            .Include(p => p.WarrantyPolicy)
+            .Include(p => p.Images)
+            .Include(p => p.Specification)
+            .FirstOrDefaultAsync(p => p.Id == id);
 
-    public Task<PagedResult<Product>> SearchAsync(ProductFilterDto filter)
-        => throw new NotImplementedException();
+    // Customer product list: active products only
+    public async Task<PagedResult<Product>> SearchAsync(ProductFilterDto filter)
+    {
+        var page = filter.Page < 1 ? 1 : filter.Page;
+        var pageSize = filter.PageSize < 1 ? 12 : filter.PageSize;
 
-    public Task<IReadOnlyList<Product>> GetByIdsAsync(IEnumerable<int> ids)
-        => throw new NotImplementedException();
+        var query = _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
+            .Include(p => p.Images)
+            .Include(p => p.Specification)
+            .Where(p => p.IsActive);
 
-    public Task<bool> SkuExistsAsync(string sku, int? excludeId = null)
-        => throw new NotImplementedException();
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var term = filter.Search.Trim();
+            query = query.Where(p =>
+                p.Name.Contains(term) ||
+                p.SKU.Contains(term) ||
+                p.Brand.Name.Contains(term));
+        }
 
-    public Task AddAsync(Product product)
-        => throw new NotImplementedException();
+        if (filter.CategoryId.HasValue)
+            query = query.Where(p => p.CategoryId == filter.CategoryId.Value);
+
+        if (filter.BrandId.HasValue)
+            query = query.Where(p => p.BrandId == filter.BrandId.Value);
+
+        if (filter.MinPrice.HasValue)
+            query = query.Where(p => (p.DiscountPrice ?? p.Price) >= filter.MinPrice.Value);
+
+        if (filter.MaxPrice.HasValue)
+            query = query.Where(p => (p.DiscountPrice ?? p.Price) <= filter.MaxPrice.Value);
+
+        if (filter.Gender.HasValue)
+            query = query.Where(p => p.Specification != null && p.Specification.Gender == filter.Gender.Value);
+
+        query = filter.SortBy switch
+        {
+            "price_asc" => query.OrderBy(p => p.DiscountPrice ?? p.Price),
+            "price_desc" => query.OrderByDescending(p => p.DiscountPrice ?? p.Price),
+            "name" => query.OrderBy(p => p.Name),
+            _ => query.OrderByDescending(p => p.CreatedAt)
+        };
+
+        var total = await query.CountAsync();
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedResult<Product>(items, total, page, pageSize);
+    }
+
+    // Compare page
+    public async Task<IReadOnlyList<Product>> GetByIdsAsync(IEnumerable<int> ids)
+    {
+        var idList = ids.ToList();
+        return await _context.Products
+            .AsNoTracking()
+            .Include(p => p.Brand)
+            .Include(p => p.Images)
+            .Include(p => p.Specification)
+            .Where(p => idList.Contains(p.Id))
+            .ToListAsync();
+    }
+
+    public async Task<bool> SkuExistsAsync(string sku, int? excludeId = null)
+        => await _context.Products.AnyAsync(p =>
+            p.SKU == sku && (excludeId == null || p.Id != excludeId.Value));
+
+    public async Task AddAsync(Product product)
+        => await _context.Products.AddAsync(product);
 
     public void Update(Product product)
-        => throw new NotImplementedException();
+        => _context.Products.Update(product);
 }
