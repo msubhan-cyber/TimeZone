@@ -1,0 +1,210 @@
+﻿
+@model global::TimeZone.Web.ViewModels.Catalog.CompareViewModel
+
+@{
+    ViewData["Title"] = "Compare Products";
+    var products = Model.Products;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Compare Watches</h2>
+            <small class="text-muted">
+                Comparing @products.Count of @Model.MaxProducts products
+            </small>
+        </div>
+
+        @if (products.Count > 0)
+        {
+            <form asp-action="Clear" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">
+                    Clear Comparison
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning">@TempData["Error"]</div>
+    }
+
+    @if (products.Count == 0)
+    {
+        <div class="alert alert-info">
+            You haven't added any products to comparison yet.
+        </div>
+
+        <a asp-controller="Products"
+           asp-action="Index"
+           class="btn btn-primary">
+            Browse Products
+        </a>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-start">Specification</th>
+
+                        @foreach (var product in products)
+                        {
+                            <th>
+                                @if (product.ImageUrls.Any())
+                                {
+                                    <img src="@product.ImageUrls.First()"
+                                         alt="@product.Name"
+                                         style="width:120px;height:120px;object-fit:contain;" />
+                                }
+
+                                <div class="mt-2 fw-bold">@product.Name</div>
+
+                                <a asp-controller="Products"
+                                   asp-action="Details"
+                                   asp-route-id="@product.Id"
+                                   class="btn btn-sm btn-outline-primary mt-2">
+                                    View Details
+                                </a>
+
+                                <form asp-action="Remove"
+                                      method="post"
+                                      class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@product.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <th class="text-start">Brand</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@p.BrandName</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Category</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@p.CategoryName</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Price</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@p.Price.ToString("N2")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Discount Price</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.DiscountPrice?.ToString("N2") ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Product Type</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@p.ProductType</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Gender</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.Gender?.ToString() ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Movement Type</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.MovementType ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Case Material</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.CaseMaterial ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Strap Material</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.StrapMaterial ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Dial Color</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.DialColor ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Case Diameter (mm)</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.CaseDiameterMm?.ToString() ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Water Resistance</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.WaterResistance ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Glass Type</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.GlassType ?? "-")</td>
+                        }
+                    </tr>
+
+                    <tr>
+                        <th class="text-start">Stock</th>
+                        @foreach (var p in products)
+                        {
+                            <td>@(p.StockQuantity > 0 ? "In Stock" : "Out of Stock")</td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -24,16 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Areas\Admin\Views\Dashboard\" />
-    <Folder Include="Areas\Admin\Views\Categories\" />
-    <Folder Include="Areas\Admin\Views\Brands\" />
-    <Folder Include="Areas\Admin\Views\Customers\" />
-    <Folder Include="Areas\Admin\Views\Reports\" />
-    <Folder Include="Areas\Admin\Views\Products\" />
-    <Folder Include="Views\Compare\" />
-    <Folder Include="Views\Wishlist\" />
-    <Folder Include="Views\Products\" />
     <Folder Include="wwwroot\images\products\" />
+    <Folder Include="wwwroot\uploads\products\" />
   </ItemGroup>
 
 </Project>

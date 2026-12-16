@@ -9,6 +9,8 @@ using TimeZone.Infrastructure.Data;
 using TimeZone.Infrastructure.Payments;
 using TimeZone.Infrastructure.Repositories;
 using TimeZone.Infrastructure.Services;
+using TimeZone.Application.Interfaces.Services;
+using TimeZone.Application.Services;
 
 namespace TimeZone.Infrastructure;
 

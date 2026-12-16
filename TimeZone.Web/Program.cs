@@ -48,7 +48,10 @@ app.MapControllerRoute(
 
 using (var scope = app.Services.CreateScope())
 {
-    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+    var services = scope.ServiceProvider;
+
+    await IdentitySeeder.SeedAsync(services);
+    await CatalogSeeder.SeedAsync(services);
 }
 
 app.Run();

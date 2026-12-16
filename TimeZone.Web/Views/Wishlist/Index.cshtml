@@ -1,0 +1,110 @@
+﻿
+@model IReadOnlyList<global::TimeZone.Application.DTOs.Wishlist.WishlistItemDto>
+
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">My Wishlist</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Your wishlist is currently empty.
+        </div>
+
+        <a asp-controller="Products"
+           asp-action="Index"
+           class="btn btn-primary">
+            Browse Products
+        </a>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl"
+                                 class="card-img-top"
+                                 alt="@item.ProductName"
+                                 style="height:220px;object-fit:contain;" />
+                        }
+
+                        <div class="card-body">
+                            <h5 class="card-title">@item.ProductName</h5>
+
+                            <p class="mb-2">
+                                @if (item.DiscountPrice.HasValue)
+                                {
+                                    <span class="fw-bold text-danger">
+                                        @item.DiscountPrice.Value.ToString("N2")
+                                    </span>
+                                    <del class="text-muted ms-2">
+                                        @item.Price.ToString("N2")
+                                    </del>
+                                }
+                                else
+                                {
+                                    <span class="fw-bold">
+                                        @item.Price.ToString("N2")
+                                    </span>
+                                }
+                            </p>
+
+                            <p>
+                                @if (item.InStock)
+                                {
+                                    <span class="badge bg-success">In Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Out of Stock</span>
+                                }
+                            </p>
+
+                            <small class="text-muted">
+                                Added: @item.AddedAt.ToString("dd MMM yyyy")
+                            </small>
+
+                            <div class="d-flex gap-2 mt-3">
+                                <a asp-controller="Products"
+                                   asp-action="Details"
+                                   asp-route-id="@item.ProductId"
+                                   class="btn btn-primary btn-sm">
+                                    View Product
+                                </a>
+
+                                <form asp-action="Remove" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden"
+                                           name="productId"
+                                           value="@item.ProductId" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

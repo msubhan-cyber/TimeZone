@@ -1,0 +1,128 @@
+﻿
+@model global::TimeZone.Web.ViewModels.Catalog.ProductListViewModel
+@{
+    ViewData["Title"] = "Watches";
+    var filter = Model.Filter;
+    var products = Model.Products;
+    var categories = Model.Categories;
+    var brands = Model.Brands;
+}
+
+<div class="row">
+    <div class="col-lg-3 mb-4">
+        <form method="get" asp-controller="Products" asp-action="Index">
+            <div class="mb-3">
+                <label class="form-label">Search</label>
+                <input name="Search" value="@filter.Search"
+                       class="form-control" placeholder="Name, SKU or brand" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select name="CategoryId" class="form-select">
+                    <option value="">All</option>
+                    @foreach (var c in categories)
+                    {
+                        <option value="@c.Id" selected="@(filter.CategoryId == c.Id)">
+                            @c.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Brand</label>
+                <select name="BrandId" class="form-select">
+                    <option value="">All</option>
+                    @foreach (var b in brands)
+                    {
+                        <option value="@b.Id" selected="@(filter.BrandId == b.Id)">
+                            @b.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Gender</label>
+                <select name="Gender" class="form-select">
+                    <option value="">All</option>
+                    <option value="Men" selected="@(filter.Gender?.ToString() == "Men")">Men</option>
+                    <option value="Women" selected="@(filter.Gender?.ToString() == "Women")">Women</option>
+                    <option value="Unisex" selected="@(filter.Gender?.ToString() == "Unisex")">Unisex</option>
+                </select>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col">
+                    <label class="form-label">Min price</label>
+                    <input name="MinPrice" type="number" min="0"
+                           value="@filter.MinPrice" class="form-control" />
+                </div>
+                <div class="col">
+                    <label class="form-label">Max price</label>
+                    <input name="MaxPrice" type="number" min="0"
+                           value="@filter.MaxPrice" class="form-control" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Sort by</label>
+                <select name="SortBy" class="form-select">
+                    <option value="">Newest</option>
+                    <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price: low to high</option>
+                    <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price: high to low</option>
+                    <option value="name" selected="@(filter.SortBy == "name")">Name</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100">Apply</button>
+            <a asp-action="Index" class="btn btn-outline-secondary w-100 mt-2">Clear</a>
+        </form>
+    </div>
+
+    <div class="col-lg-9">
+        <h2 class="mb-3">
+            Watches
+            <small class="text-muted fs-6">(@products.TotalCount)</small>
+        </h2>
+
+        @if (products.Items.Count == 0)
+        {
+            <p class="text-muted">No products found.</p>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+                @foreach (var p in products.Items)
+                {
+                    <div class="col">
+                        <partial name="_ProductCard" model="p" />
+                    </div>
+                }
+            </div>
+
+            @if (products.TotalPages > 1)
+            {
+                <nav class="mt-4">
+                    <ul class="pagination">
+                        @for (var i = 1; i <= products.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == products.PageNumber ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-Page="@i"
+                                   asp-route-Search="@filter.Search"
+                                   asp-route-CategoryId="@filter.CategoryId"
+                                   asp-route-BrandId="@filter.BrandId"
+                                   asp-route-Gender="@filter.Gender"
+                                   asp-route-MinPrice="@filter.MinPrice"
+                                   asp-route-MaxPrice="@filter.MaxPrice"
+                                   asp-route-SortBy="@filter.SortBy">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        }
+    </div>
+</div>

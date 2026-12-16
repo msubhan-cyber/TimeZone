@@ -1,0 +1,194 @@
+﻿
+@model global::TimeZone.Web.ViewModels.Catalog.ProductDetailsViewModel
+
+@{
+    var product = Model.Product;
+    ViewData["Title"] = product.Name;
+}
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        @if (product.ImageUrls.Count > 0)
+        {
+            <img src="@product.ImageUrls[0]" class="img-fluid rounded mb-2"
+                 alt="@product.Name"
+                 style="max-height:420px;object-fit:contain;width:100%;" />
+
+            @if (product.ImageUrls.Count > 1)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var url in product.ImageUrls.Skip(1))
+                    {
+                        <img src="@url" alt="@product.Name"
+                             style="height:80px;width:80px;object-fit:cover;"
+                             class="rounded border" />
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="bg-light d-flex align-items-center justify-content-center text-muted rounded"
+                 style="height:320px;">No image</div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <small class="text-muted">@product.BrandName &middot; @product.CategoryName</small>
+        <h2>@product.Name</h2>
+        <p class="text-muted mb-2">SKU: @product.SKU</p>
+
+        <div class="fs-4 mb-3">
+            @if (product.DiscountPrice.HasValue)
+            {
+                <span class="fw-bold">Rs. @product.DiscountPrice.Value.ToString("N0")</span>
+                <span class="text-muted text-decoration-line-through fs-6 ms-2">
+                    Rs. @product.Price.ToString("N0")
+                </span>
+            }
+            else
+            {
+                <span class="fw-bold">Rs. @product.Price.ToString("N0")</span>
+            }
+        </div>
+
+        @if (product.StockQuantity > 0)
+        {
+            <p class="text-success">In stock (@product.StockQuantity available)</p>
+
+            <form asp-controller="Cart" asp-action="Add" method="post"
+                  class="d-flex gap-2 mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@product.Id" />
+                <input type="number" name="quantity" value="1" min="1"
+                       max="@product.StockQuantity" class="form-control"
+                       style="max-width:100px;" />
+                <button type="submit" class="btn btn-dark">Add to cart</button>
+            </form>
+        }
+        else
+        {
+            <p class="text-danger">Out of stock</p>
+        }
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form asp-controller="Wishlist" asp-action="Add" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@product.Id" />
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-heart"></i> Add to Wishlist
+                </button>
+            </form>
+
+            <form asp-controller="Compare" asp-action="Add" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@product.Id" />
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left-right"></i> Add to Compare
+                </button>
+            </form>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(product.Description))
+        {
+            <h5 class="mt-4">Description</h5>
+            <p>@product.Description</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(product.MovementType))
+        {
+            <h5 class="mt-4">Specifications</h5>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><th>Movement</th><td>@product.MovementType</td></tr>
+                    @if (!string.IsNullOrWhiteSpace(product.CaseMaterial))
+                    {
+                        <tr><th>Case material</th><td>@product.CaseMaterial</td></tr>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(product.StrapMaterial))
+                    {
+                        <tr><th>Strap material</th><td>@product.StrapMaterial</td></tr>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(product.DialColor))
+                    {
+                        <tr><th>Dial colour</th><td>@product.DialColor</td></tr>
+                    }
+                    @if (product.CaseDiameterMm.HasValue)
+                    {
+                        <tr><th>Case diameter</th><td>@product.CaseDiameterMm mm</td></tr>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(product.WaterResistance))
+                    {
+                        <tr><th>Water resistance</th><td>@product.WaterResistance</td></tr>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(product.GlassType))
+                    {
+                        <tr><th>Glass</th><td>@product.GlassType</td></tr>
+                    }
+                    @if (product.Gender.HasValue)
+                    {
+                        <tr><th>Gender</th><td>@product.Gender</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<hr class="my-4" />
+
+<h4 class="mb-3">Customer Reviews</h4>
+
+<div class="mb-3">
+    @if (Model.AverageRating.HasValue)
+    {
+        <h5>
+            <span class="text-warning">★</span>
+            @Model.AverageRating.Value.ToString("0.0") / 5
+        </h5>
+        <p class="text-muted">Average customer rating</p>
+    }
+    else
+    {
+        <p class="text-muted">No ratings yet.</p>
+    }
+</div>
+
+@if (Model.Reviews.Count > 0)
+{
+    @foreach (var review in Model.Reviews)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>@review.CustomerName</strong>
+                    <small class="text-muted">
+                        @review.CreatedAt.ToString("dd MMM yyyy")
+                    </small>
+                </div>
+
+                <div class="text-warning my-2">
+                    @for (int i = 0; i < review.Rating; i++)
+                    {
+                        <span>★</span>
+                    }
+                    @for (int i = review.Rating; i < 5; i++)
+                    {
+                        <span class="text-muted">☆</span>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(review.Comment))
+                {
+                    <p class="mb-0">@review.Comment</p>
+                }
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p class="text-muted">No approved reviews for this product yet.</p>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Back to products</a>

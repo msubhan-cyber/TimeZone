@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using TimeZone.Application.Common;
 using TimeZone.Application.DTOs.Catalog;
 using TimeZone.Application.Interfaces.Repositories;
@@ -44,7 +45,10 @@ public class ProductRepository : IProductRepository
             .Include(p => p.Brand)
             .Include(p => p.Images)
             .Include(p => p.Specification)
-            .Where(p => p.IsActive);
+            .AsQueryable();
+
+        if (!filter.IncludeInactive)
+            query = query.Where(p => p.IsActive);
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
@@ -68,7 +72,9 @@ public class ProductRepository : IProductRepository
             query = query.Where(p => (p.DiscountPrice ?? p.Price) <= filter.MaxPrice.Value);
 
         if (filter.Gender.HasValue)
-            query = query.Where(p => p.Specification != null && p.Specification.Gender == filter.Gender.Value);
+            query = query.Where(p =>
+                p.Specification != null &&
+                p.Specification.Gender == filter.Gender.Value);
 
         query = filter.SortBy switch
         {
@@ -79,6 +85,7 @@ public class ProductRepository : IProductRepository
         };
 
         var total = await query.CountAsync();
+
         var items = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -91,8 +98,10 @@ public class ProductRepository : IProductRepository
     public async Task<IReadOnlyList<Product>> GetByIdsAsync(IEnumerable<int> ids)
     {
         var idList = ids.ToList();
+
         return await _context.Products
             .AsNoTracking()
+            .Include(p => p.Category)
             .Include(p => p.Brand)
             .Include(p => p.Images)
             .Include(p => p.Specification)

@@ -1,0 +1,107 @@
+﻿
+@using TimeZone.Application.DTOs.Dashboard
+@model DashboardStatsDto
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var lowStockProducts = (IReadOnlyList<LowStockDto>)ViewBag.LowStockProducts;
+}
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4">Admin Dashboard</h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Products</h6>
+                    <h3>@Model.TotalProducts</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Customers</h6>
+                    <h3>@Model.TotalCustomers</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Orders</h6>
+                    <h3>@Model.TotalOrders</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Sales</h6>
+                    <h3>Rs. @Model.TotalSales.ToString("N0")</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Orders</h6>
+                    <h3>@Model.PendingOrders</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Low Stock</h6>
+                    <h3>@Model.LowStockCount</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Low Stock Products</h5>
+        </div>
+
+        <div class="card-body">
+            @if (lowStockProducts.Count == 0)
+            {
+                <p class="text-muted mb-0">No low-stock products found.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Available Stock</th>
+                                <th>Threshold</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in lowStockProducts)
+                            {
+                                <tr>
+                                    <td>@product.Name</td>
+                                    <td>@product.SKU</td>
+                                    <td>@product.StockQuantity</td>
+                                    <td>@product.Threshold</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

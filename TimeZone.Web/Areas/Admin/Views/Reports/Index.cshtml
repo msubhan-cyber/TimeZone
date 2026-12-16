@@ -1,0 +1,78 @@
+﻿
+@using TimeZone.Application.DTOs.Dashboard
+@model SalesReportDto
+
+@{
+    ViewData["Title"] = "Sales Reports";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4">Sales Reports</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form method="get" asp-action="Index" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label">From</label>
+            <input type="date"
+                   name="from"
+                   value="@Model.From.ToString("yyyy-MM-dd")"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">To</label>
+            <input type="date"
+                   name="to"
+                   value="@Model.To.ToString("yyyy-MM-dd")"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-dark">Generate Report</button>
+        </div>
+    </form>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Orders</h6>
+                    <h3>@Model.OrderCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Sales</h6>
+                    <h3>Rs. @Model.TotalSales.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Average Order Value</h6>
+                    <h3>Rs. @Model.AverageOrderValue.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4 shadow-sm">
+        <div class="card-body">
+            <h5>Report Period</h5>
+            <p class="mb-0">
+                @Model.From.ToString("dd MMM yyyy")
+                to
+                @Model.To.ToString("dd MMM yyyy")
+            </p>
+        </div>
+    </div>
+</div>

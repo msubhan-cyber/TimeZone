@@ -1,0 +1,220 @@
+﻿
+@model global::TimeZone.Web.ViewModels.Admin.ProductFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4">Edit Product</h2>
+
+    <form asp-area="Admin"
+          asp-controller="Products"
+          asp-action="Edit"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Product.Id" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <!-- Basic Information -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Basic Information</div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.Name" class="form-label">Product Name</label>
+                        <input asp-for="Product.Name" class="form-control" />
+                        <span asp-validation-for="Product.Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.SKU" class="form-label">SKU</label>
+                        <input asp-for="Product.SKU" class="form-control" />
+                        <span asp-validation-for="Product.SKU" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.ProductType" class="form-label">Product Type</label>
+                        <select asp-for="Product.ProductType" class="form-select">
+                            @foreach (var type in Enum.GetValues<global::TimeZone.Domain.Enums.ProductType>())
+                            {
+                                <option value="@((int)type)">@type</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.CategoryId" class="form-label">Category</label>
+                        <select asp-for="Product.CategoryId" class="form-select">
+                            <option value="">Select Category</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.BrandId" class="form-label">Brand</label>
+                        <select asp-for="Product.BrandId" class="form-select">
+                            <option value="">Select Brand</option>
+                            @foreach (var brand in Model.Brands)
+                            {
+                                <option value="@brand.Id">@brand.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.Price" class="form-label">Price (Rs.)</label>
+                        <input asp-for="Product.Price" type="number" step="0.01" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.DiscountPrice" class="form-label">Discount Price (Rs.)</label>
+                        <input asp-for="Product.DiscountPrice" type="number" step="0.01" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.LowStockThreshold" class="form-label">Low Stock Threshold</label>
+                        <input asp-for="Product.LowStockThreshold" type="number" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Product.Description" class="form-label">Description</label>
+                        <textarea asp-for="Product.Description" class="form-control" rows="4"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="Product.IsActive" class="form-check-input" />
+                            <label asp-for="Product.IsActive" class="form-check-label">Active Product</label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Watch Specifications -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Watch Specifications</div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.MovementType" class="form-label">Movement Type</label>
+                        <input asp-for="Product.MovementType" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.CaseMaterial" class="form-label">Case Material</label>
+                        <input asp-for="Product.CaseMaterial" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.StrapMaterial" class="form-label">Strap Material</label>
+                        <input asp-for="Product.StrapMaterial" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.DialColor" class="form-label">Dial Color</label>
+                        <input asp-for="Product.DialColor" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.CaseDiameterMm" class="form-label">Case Diameter (mm)</label>
+                        <input asp-for="Product.CaseDiameterMm" type="number" step="0.1" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.WaterResistance" class="form-label">Water Resistance</label>
+                        <input asp-for="Product.WaterResistance" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.GlassType" class="form-label">Glass Type</label>
+                        <input asp-for="Product.GlassType" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.Gender" class="form-label">Gender</label>
+                        <select asp-for="Product.Gender" class="form-select">
+                            <option value="">Select Gender</option>
+                            @foreach (var gender in Enum.GetValues<global::TimeZone.Domain.Enums.Gender>())
+                            {
+                                <option value="@((int)gender)">@gender</option>
+                            }
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Images -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Current Product Images</div>
+            <div class="card-body">
+
+                @foreach (var image in Model.ExistingImages)
+                {
+                    <div class="d-inline-flex flex-column align-items-center border rounded p-2 me-3 mb-3">
+
+                        <img src="@image.ImageUrl"
+                             alt="Product image"
+                             style="width:120px;height:100px;object-fit:cover;"
+                             class="rounded mb-2" />
+
+                        <div class="form-check">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   name="Product.RemoveImageIds"
+                                   value="@image.Id"
+                                   id="removeImage_@image.Id" />
+
+                            <label class="form-check-label text-danger"
+                                   for="removeImage_@image.Id">
+                                Remove image
+                            </label>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        <!-- Add New Images -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Add More Images</div>
+            <div class="card-body">
+                <input type="file"
+                       asp-for="NewImages"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       multiple />
+
+                <small class="text-muted">
+                    Newly uploaded images will be added to the existing images.
+                </small>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Product</button>
+
+        <a asp-area="Admin"
+           asp-controller="Products"
+           asp-action="Index"
+           class="btn btn-secondary">Cancel</a>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

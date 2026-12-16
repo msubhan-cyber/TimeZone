@@ -1,0 +1,119 @@
+﻿
+@model global::TimeZone.Application.Common.PagedResult<global::TimeZone.Application.DTOs.Catalog.ProductListDto>
+
+@{
+    ViewData["Title"] = "Manage Products";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Manage Products</h2>
+            <p class="text-muted">View and manage your store products.</p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Products"
+           asp-action="Create"
+           class="btn btn-primary">
+            + Add Product
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model.Items == null || !Model.Items.Any())
+            {
+                <p class="text-muted text-center py-4">
+                    No products found.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Brand</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var product in Model.Items)
+                            {
+                                <tr>
+                                    <td>@product.Name</td>
+                                    <td>@product.BrandName</td>
+                                    <td>@product.CategoryName</td>
+
+                                    <td>
+                                        Rs. @((product.DiscountPrice ?? product.Price).ToString("N0"))
+                                    </td>
+
+                                    <td>
+                                        @(product.InStock ? "In Stock" : "Out of Stock")
+                                    </td>
+
+                                    <td>
+                                        @if (product.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <a asp-area="Admin"
+                                           asp-controller="Products"
+                                           asp-action="Edit"
+                                           asp-route-id="@product.Id"
+                                           class="btn btn-sm btn-warning">
+                                            Edit
+                                        </a>
+
+                                        <form asp-area="Admin"
+                                              asp-controller="Products"
+                                              asp-action="ToggleStatus"
+                                              asp-route-id="@product.Id"
+                                              method="post"
+                                              class="d-inline">
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm @(product.IsActive ? "btn-danger" : "btn-success")">
+                                                @(product.IsActive ? "Deactivate" : "Activate")
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

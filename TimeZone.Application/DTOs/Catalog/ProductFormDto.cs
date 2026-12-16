@@ -21,6 +21,7 @@ namespace TimeZone.Application.DTOs.Catalog
         public int StockQuantity { get; set; }     // opening stock, used on create only
         public int LowStockThreshold { get; set; }
         public bool IsActive { get; set; } = true;
+        public List<int> RemoveImageIds { get; set; } = new();
 
         // WatchSpecification (only for ProductType.Watch)
         public string? MovementType { get; set; }

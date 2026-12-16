@@ -22,17 +22,56 @@ public class ProductService : IProductService
         p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).FirstOrDefault()?.ImageUrl;
 
     private static ProductListDto ToListDto(Product p) =>
-        new(p.Id, p.Name, p.Brand?.Name ?? "", p.Category?.Name ?? "",
-            p.Price, p.DiscountPrice, PrimaryImage(p), p.StockQuantity > 0);
+    new(
+        p.Id,
+        p.Name,
+        p.Brand?.Name ?? "",
+        p.Category?.Name ?? "",
+        p.Price,
+        p.DiscountPrice,
+        PrimaryImage(p),
+        p.StockQuantity > 0,
+        p.IsActive);
+
 
     private static ProductDetailDto ToDetailDto(Product p) =>
-        new(p.Id, p.Name, p.SKU, p.ProductType, p.Description,
-            p.CategoryId, p.Category?.Name ?? "", p.BrandId, p.Brand?.Name ?? "",
-            p.Price, p.DiscountPrice, p.StockQuantity, p.WarrantyPolicyId,
-            p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).Select(i => i.ImageUrl).ToList(),
-            p.Specification?.MovementType, p.Specification?.CaseMaterial, p.Specification?.StrapMaterial,
-            p.Specification?.DialColor, p.Specification?.CaseDiameterMm, p.Specification?.WaterResistance,
-            p.Specification?.GlassType, p.Specification?.Gender);
+        new(
+            p.Id,
+            p.Name,
+            p.SKU,
+            p.ProductType,
+            p.Description,
+            p.CategoryId,
+            p.Category?.Name ?? "",
+            p.BrandId,
+            p.Brand?.Name ?? "",
+            p.Price,
+            p.DiscountPrice,
+            p.StockQuantity,
+            p.WarrantyPolicyId,
+            p.Images.OrderByDescending(i => i.IsPrimary)
+                .ThenBy(i => i.SortOrder)
+                .Select(i => i.ImageUrl)
+                .ToList(),
+            p.Specification?.MovementType,
+            p.Specification?.CaseMaterial,
+            p.Specification?.StrapMaterial,
+            p.Specification?.DialColor,
+            p.Specification?.CaseDiameterMm,
+            p.Specification?.WaterResistance,
+            p.Specification?.GlassType,
+            p.Specification?.Gender,
+            p.IsActive,
+            p.Images
+                .OrderByDescending(i => i.IsPrimary)
+                .ThenBy(i => i.SortOrder)
+                .Select(i => new ProductImageDto(
+                    i.Id,
+                    i.ImageUrl,
+                    i.IsPrimary,
+                    i.SortOrder))
+                .ToList());
+
 
     public async Task<PagedResult<ProductListDto>> SearchAsync(ProductFilterDto filter)
     {
@@ -127,15 +166,22 @@ public class ProductService : IProductService
         return Result.Success(product.Id);
     }
 
-    public async Task<Result> UpdateAsync(ProductFormDto dto, IEnumerable<string>? newImageUrls)
+
+    public async Task<Result> UpdateAsync(
+        ProductFormDto dto,
+        IEnumerable<string>? newImageUrls,
+        IEnumerable<int>? removeImageIds)
     {
-        if (dto.Id is null) return Result.Failure("Product id is missing.");
+        if (dto.Id is null)
+            return Result.Failure("Product id is missing.");
 
         var error = Validate(dto);
-        if (error is not null) return Result.Failure(error);
+        if (error is not null)
+            return Result.Failure(error);
 
         var product = await _uow.Products.GetDetailsAsync(dto.Id.Value);
-        if (product is null) return Result.Failure("Product not found.");
+        if (product is null)
+            return Result.Failure("Product not found.");
 
         if (await _uow.Products.SkuExistsAsync(dto.SKU.Trim(), product.Id))
             return Result.Failure("A product with this SKU already exists.");
@@ -153,9 +199,27 @@ public class ProductService : IProductService
         product.IsActive = dto.IsActive;
         product.UpdatedAt = DateTime.UtcNow;
 
+        // Remove only images belonging to this product.
+        var idsToRemove = (removeImageIds ?? Enumerable.Empty<int>())
+            .ToHashSet();
+
+        var imagesToRemove = product.Images
+            .Where(i => idsToRemove.Contains(i.Id))
+            .ToList();
+
+        foreach (var image in imagesToRemove)
+        {
+            product.Images.Remove(image);
+            _uow.Products.Update(product);
+        }
+
+        // Add new images.
         if (newImageUrls is not null)
         {
-            var next = product.Images.Count == 0 ? 0 : product.Images.Max(i => i.SortOrder) + 1;
+            var next = product.Images.Count == 0
+                ? 0
+                : product.Images.Max(i => i.SortOrder) + 1;
+
             foreach (var url in newImageUrls)
             {
                 product.Images.Add(new ProductImage
@@ -167,11 +231,21 @@ public class ProductService : IProductService
             }
         }
 
+        // Ensure one remaining image is primary.
+        if (product.Images.Count > 0 && !product.Images.Any(i => i.IsPrimary))
+        {
+            product.Images
+                .OrderBy(i => i.SortOrder)
+                .First()
+                .IsPrimary = true;
+        }
+
         ApplySpec(product, dto);
 
         await _uow.SaveChangesAsync();
         return Result.Success();
     }
+
 
     public async Task<Result> SetActiveAsync(int id, bool isActive)
     {

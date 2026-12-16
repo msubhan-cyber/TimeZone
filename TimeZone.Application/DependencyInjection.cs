@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IWarrantyService, WarrantyService>();
         services.AddScoped<IReturnService, ReturnService>();
+        services.AddScoped<IInventoryService, InventoryService>();
 
         return services;
     }
