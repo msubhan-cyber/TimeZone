@@ -15,7 +15,7 @@
             <div class="tz-account-user">
                 <span class="tz-avatar">@(string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpper())</span>
                 <div>
-                    <strong>My Account</strong>
+                    <strong>@await Component.InvokeAsync("UserName")</strong>
                     <small>@name</small>
                 </div>
             </div>

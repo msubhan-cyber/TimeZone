@@ -117,6 +117,7 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><h6 class="dropdown-header">Signed in as</h6></li>
+                                    <li><span class="dropdown-item-text fw-semibold">@await Component.InvokeAsync("UserName")</span></li>
                                     <li><span class="dropdown-item-text small text-muted">@User.Identity?.Name</span></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     @if (isAdmin)
@@ -124,6 +125,7 @@
                                         <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Admin Panel</a></li>
                                     }
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>My Profile</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Edit"><i class="bi bi-pencil-square"></i>Edit Profile</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Addresses"><i class="bi bi-geo-alt"></i>My Addresses</a></li>
                                     @if (User.IsInRole(RoleNames.Customer))
                                     {

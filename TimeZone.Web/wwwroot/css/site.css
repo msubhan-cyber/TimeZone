@@ -863,7 +863,9 @@ html[data-bs-theme="dark"] .tz-icon-moon {
     transform: scale(1.08);
 }
 
-.tz-hero .carousel-item.active .tz-hero-bg {
+.tz-hero .carousel-item.active .tz-hero-bg,
+.tz-hero .carousel-item-next .tz-hero-bg,
+.tz-hero .carousel-item-prev .tz-hero-bg {
     animation: tzZoom 6s ease-out forwards;
 }
 
@@ -940,19 +942,27 @@ html[data-bs-theme="dark"] .tz-icon-moon {
     --bs-btn-hover-color: #111114;
 }
 
-.tz-hero .carousel-item.active .tz-hero-text > * {
+.tz-hero .carousel-item.active .tz-hero-text > *,
+.tz-hero .carousel-item-next .tz-hero-text > *,
+.tz-hero .carousel-item-prev .tz-hero-text > * {
     animation: tzFadeUp 0.8s ease both;
 }
 
-.tz-hero .carousel-item.active .tz-hero-text > *:nth-child(2) {
+.tz-hero .carousel-item.active .tz-hero-text > *:nth-child(2),
+.tz-hero .carousel-item-next .tz-hero-text > *:nth-child(2),
+.tz-hero .carousel-item-prev .tz-hero-text > *:nth-child(2) {
     animation-delay: 0.12s;
 }
 
-.tz-hero .carousel-item.active .tz-hero-text > *:nth-child(3) {
+.tz-hero .carousel-item.active .tz-hero-text > *:nth-child(3),
+.tz-hero .carousel-item-next .tz-hero-text > *:nth-child(3),
+.tz-hero .carousel-item-prev .tz-hero-text > *:nth-child(3) {
     animation-delay: 0.24s;
 }
 
-.tz-hero .carousel-item.active .tz-hero-text > *:nth-child(4) {
+.tz-hero .carousel-item.active .tz-hero-text > *:nth-child(4),
+.tz-hero .carousel-item-next .tz-hero-text > *:nth-child(4),
+.tz-hero .carousel-item-prev .tz-hero-text > *:nth-child(4) {
     animation-delay: 0.36s;
 }
 
