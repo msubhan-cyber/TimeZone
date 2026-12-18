@@ -1,9 +1,12 @@
-﻿@{
+@{
     ViewData["Title"] = "Check your email";
 }
 
-<div class="text-center py-5">
-    <h2>Check your email</h2>
-    <p>We sent a confirmation link to your email address. Click it to activate your account.</p>
-    <a asp-action="Login" class="btn btn-dark">Go to login</a>
+<div class="tz-auth text-center">
+    <div class="tz-auth-card">
+        <span class="tz-auth-icon"><i class="bi bi-envelope-paper"></i></span>
+        <h1>Check your email</h1>
+        <p class="tz-auth-sub">We sent a confirmation link to your email address. Click it to activate your account.</p>
+        <a asp-action="Login" class="btn btn-gold w-100">Go to login</a>
+    </div>
 </div>

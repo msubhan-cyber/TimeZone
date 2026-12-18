@@ -1,19 +1,23 @@
-﻿@model bool
+@model bool
 @{
     ViewData["Title"] = "Confirm email";
 }
 
-<div class="text-center py-5">
-    @if (Model)
-    {
-        <h2>Email confirmed</h2>
-        <p>Your account is active. You can log in now.</p>
-        <a asp-action="Login" class="btn btn-dark">Log in</a>
-    }
-    else
-    {
-        <h2>Confirmation failed</h2>
-        <p>The link is invalid or has expired.</p>
-        <a asp-action="Register" class="btn btn-dark">Register again</a>
-    }
+<div class="tz-auth text-center">
+    <div class="tz-auth-card">
+        @if (Model)
+        {
+            <span class="tz-auth-icon"><i class="bi bi-envelope-check"></i></span>
+            <h1>Email confirmed</h1>
+            <p class="tz-auth-sub">Your account is active. You can log in now.</p>
+            <a asp-action="Login" class="btn btn-gold w-100">Log in</a>
+        }
+        else
+        {
+            <span class="tz-auth-icon"><i class="bi bi-envelope-x"></i></span>
+            <h1>Confirmation failed</h1>
+            <p class="tz-auth-sub">The link is invalid or has expired.</p>
+            <a asp-action="Register" class="btn btn-gold w-100">Register again</a>
+        }
+    </div>
 </div>

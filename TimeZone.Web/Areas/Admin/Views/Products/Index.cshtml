@@ -85,7 +85,8 @@
                                         }
                                     </td>
 
-                                    <td>
+                                    <td class="text-nowrap">
+                                        <div class="d-flex flex-nowrap align-items-center gap-2">
                                         <a asp-area="Admin"
                                            asp-controller="Products"
                                            asp-action="Edit"
@@ -99,7 +100,7 @@
                                               asp-action="ToggleStatus"
                                               asp-route-id="@product.Id"
                                               method="post"
-                                              class="d-inline">
+                                              class="m-0">
                                             @Html.AntiForgeryToken()
 
                                             <button type="submit"
@@ -107,6 +108,7 @@
                                                 @(product.IsActive ? "Deactivate" : "Activate")
                                             </button>
                                         </form>
+                                        </div>
                                     </td>
                                 </tr>
                             }

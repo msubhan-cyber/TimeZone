@@ -1,87 +1,124 @@
-﻿
-@model global::TimeZone.Application.DTOs.Catalog.ProductListDto
-<div class="card h-100 shadow-sm">
-    <a asp-controller="Products"
-       asp-action="Details"
-       asp-route-id="@Model.Id"
-       class="text-decoration-none">
+﻿@model global::TimeZone.Application.DTOs.Catalog.ProductListDto
+@using global::TimeZone.Domain.Constants
+@{
+    var ratings = ViewData[global::TimeZone.Web.Extensions.ProductRatingExtensions.ViewDataKey] as IDictionary<int, double>;
+    double? rating = ratings != null && ratings.TryGetValue(Model.Id, out var r) ? r : null;
+    var hasDiscount = Model.DiscountPrice.HasValue && Model.DiscountPrice.Value < Model.Price;
+    var finalPrice = hasDiscount ? Model.DiscountPrice!.Value : Model.Price;
+    var percentOff = hasDiscount && Model.Price > 0 ? (int)Math.Round((Model.Price - finalPrice) / Model.Price * 100) : 0;
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+    var isCustomer = User.IsInRole(RoleNames.Customer);
+    var isGuest = User.Identity?.IsAuthenticated != true;
+    var detailsUrl = Url.Action("Details", "Products", new { area = "", id = Model.Id });
+}
 
+<article class="tz-product">
+    <a href="@detailsUrl" class="tz-product-media" aria-label="@Model.Name">
         @if (!string.IsNullOrWhiteSpace(Model.PrimaryImageUrl))
         {
-            <img src="@Model.PrimaryImageUrl"
-                 class="card-img-top"
-                 alt="@Model.Name"
-                 style="height:220px; object-fit:contain; padding:12px;" />
+            <img src="@Model.PrimaryImageUrl" alt="@Model.Name" loading="lazy" />
         }
         else
         {
-            <div class="bg-light d-flex align-items-center justify-content-center text-muted"
-                 style="height:220px;">
-                No image available
-            </div>
+            <span class="tz-noimg"><i class="bi bi-watch"></i>Image coming soon</span>
         }
     </a>
 
-    <div class="card-body d-flex flex-column">
-        <small class="text-muted">@Model.BrandName · @Model.CategoryName</small>
-
-        <h5 class="card-title mt-2">
-            <a asp-controller="Products"
-               asp-action="Details"
-               asp-route-id="@Model.Id"
-               class="text-dark text-decoration-none">
-                @Model.Name
-            </a>
-        </h5>
-
-        <div class="mb-2">
-            @if (Model.DiscountPrice.HasValue)
-            {
-                <strong class="text-danger">
-                    Rs. @Model.DiscountPrice.Value.ToString("N0")
-                </strong>
-                <small class="text-muted text-decoration-line-through ms-2">
-                    Rs. @Model.Price.ToString("N0")
-                </small>
-            }
-            else
-            {
-                <strong>Rs. @Model.Price.ToString("N0")</strong>
-            }
-        </div>
-
-        @if (Model.InStock)
+    <div class="tz-product-badges">
+        @if (hasDiscount)
         {
-            <small class="text-success mb-3">In stock</small>
+            <span class="tz-badge tz-badge-sale">-@percentOff%</span>
+        }
+        @if (!Model.InStock)
+        {
+            <span class="tz-badge tz-badge-out">Sold out</span>
+        }
+    </div>
+
+    <div class="tz-product-tools">
+        <button type="button" class="tz-tool" title="Quick view" aria-label="Quick view"
+                data-bs-toggle="modal" data-bs-target="#tzQuickView"
+                data-qv-id="@Model.Id"
+                data-qv-name="@Model.Name"
+                data-qv-brand="@Model.BrandName"
+                data-qv-category="@Model.CategoryName"
+                data-qv-price="Rs. @finalPrice.ToString("N0")"
+                data-qv-oldprice="@(hasDiscount ? "Rs. " + Model.Price.ToString("N0") : "")"
+                data-qv-rating="@(rating.HasValue ? rating.Value.ToString("0.0") : "")"
+                data-qv-instock="@(Model.InStock ? "true" : "false")"
+                data-qv-image="@Model.PrimaryImageUrl"
+                data-qv-url="@detailsUrl">
+            <i class="bi bi-eye"></i>
+        </button>
+
+        @if (isCustomer)
+        {
+            <form asp-area="" asp-controller="Wishlist" asp-action="Add" method="post">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <button type="submit" class="tz-tool" title="Add to wishlist" aria-label="Add to wishlist"><i class="bi bi-heart"></i></button>
+            </form>
+        }
+        else if (isGuest)
+        {
+            <a class="tz-tool" title="Log in to save" aria-label="Log in to save to wishlist"
+               asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@currentUrl"><i class="bi bi-heart"></i></a>
+        }
+
+        <form asp-area="" asp-controller="Compare" asp-action="Add" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="tz-tool" title="Compare" aria-label="Add to compare"><i class="bi bi-arrow-left-right"></i></button>
+        </form>
+    </div>
+
+    <div class="tz-product-body">
+        <span class="tz-product-brand">@Model.BrandName</span>
+        <h3 class="tz-product-name"><a href="@detailsUrl">@Model.Name</a></h3>
+
+        @if (rating.HasValue)
+        {
+            var full = (int)Math.Round(rating.Value);
+            <span class="tz-rating" title="@rating.Value.ToString("0.0") out of 5">
+                @for (var i = 1; i <= 5; i++)
+                {
+                    <i class="bi @(i <= full ? "bi-star-fill" : "bi-star")"></i>
+                }
+                <small>@rating.Value.ToString("0.0")</small>
+            </span>
         }
         else
         {
-            <small class="text-danger mb-3">Out of stock</small>
+            <span class="tz-rating-empty">No reviews yet</span>
         }
 
-        <div class="mt-auto d-flex gap-2">
-            <a asp-controller="Products"
-               asp-action="Details"
-               asp-route-id="@Model.Id"
-               class="btn btn-outline-dark btn-sm flex-fill">
-                View Details
-            </a>
-
-            @if (Model.InStock)
+        <div class="tz-price">
+            <strong>Rs. @finalPrice.ToString("N0")</strong>
+            @if (hasDiscount)
             {
-                <form asp-controller="Cart"
-                      asp-action="Add"
-                      method="post"
-                      class="flex-fill">
-                    @Html.AntiForgeryToken()
+                <del>Rs. @Model.Price.ToString("N0")</del>
+                <span class="tz-off">Save @percentOff%</span>
+            }
+        </div>
+
+        <span class="tz-stock @(Model.InStock ? "in" : "out")">@(Model.InStock ? "In stock" : "Out of stock")</span>
+
+        <div class="tz-product-actions">
+            @if (Model.InStock && isCustomer)
+            {
+                <form asp-area="" asp-controller="Cart" asp-action="Add" method="post">
                     <input type="hidden" name="productId" value="@Model.Id" />
                     <input type="hidden" name="quantity" value="1" />
-
-                    <button type="submit" class="btn btn-dark btn-sm w-100">
-                        Add to Cart
-                    </button>
+                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                    <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-bag-plus me-1"></i>Add to Cart</button>
                 </form>
+            }
+            else if (Model.InStock && isGuest)
+            {
+                <a class="btn btn-dark btn-sm w-100" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@currentUrl"><i class="bi bi-bag-plus me-1"></i>Add to Cart</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-dark btn-sm w-100" href="@detailsUrl">View Details</a>
             }
         </div>
     </div>
-</div>
+</article>

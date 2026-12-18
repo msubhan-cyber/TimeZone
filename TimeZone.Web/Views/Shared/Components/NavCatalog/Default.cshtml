@@ -1,0 +1,37 @@
+@model global::TimeZone.Web.ViewModels.Catalog.NavCatalogViewModel
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Watches</a>
+    <div class="dropdown-menu tz-mega">
+        <div class="d-lg-flex gap-2">
+            <div class="tz-mega-col">
+                <h6 class="dropdown-header">Shop</h6>
+                <a class="dropdown-item" asp-area="" asp-controller="Products" asp-action="Index"><i class="bi bi-grid"></i>All Watches</a>
+                <a class="dropdown-item" asp-area="" asp-controller="Products" asp-action="Index" asp-route-SortBy="newest"><i class="bi bi-stars"></i>New Arrivals</a>
+                <a class="dropdown-item" asp-area="" asp-controller="Products" asp-action="Index" asp-route-Gender="Men"><i class="bi bi-gender-male"></i>Men</a>
+                <a class="dropdown-item" asp-area="" asp-controller="Products" asp-action="Index" asp-route-Gender="Women"><i class="bi bi-gender-female"></i>Women</a>
+                <a class="dropdown-item" asp-area="" asp-controller="Products" asp-action="Index" asp-route-Gender="Unisex"><i class="bi bi-people"></i>Unisex</a>
+            </div>
+            <div class="tz-mega-col">
+                <h6 class="dropdown-header">Categories</h6>
+                <div class="tz-mega-scroll">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <a class="dropdown-item" asp-area="" asp-controller="Products" asp-action="Index" asp-route-CategoryId="@category.Id">@category.Name</a>
+                    }
+                </div>
+                <a class="dropdown-item text-gold" asp-area="" asp-controller="Collections" asp-action="Categories"><i class="bi bi-arrow-right"></i>All categories</a>
+            </div>
+            <div class="tz-mega-col">
+                <h6 class="dropdown-header">Brands</h6>
+                <div class="tz-mega-scroll">
+                    @foreach (var brand in Model.Brands)
+                    {
+                        <a class="dropdown-item" asp-area="" asp-controller="Collections" asp-action="Brand" asp-route-id="@brand.Id">@brand.Name</a>
+                    }
+                </div>
+                <a class="dropdown-item text-gold" asp-area="" asp-controller="Collections" asp-action="Brands"><i class="bi bi-arrow-right"></i>All brands</a>
+            </div>
+        </div>
+    </div>
+</li>

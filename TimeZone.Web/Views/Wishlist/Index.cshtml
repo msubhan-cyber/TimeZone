@@ -1,110 +1,76 @@
-﻿
 @model IReadOnlyList<global::TimeZone.Application.DTOs.Wishlist.WishlistItemDto>
-
 @{
     ViewData["Title"] = "My Wishlist";
+    Layout = "_AccountLayout";
 }
 
-<div class="container py-4">
-    <h2 class="mb-4">My Wishlist</h2>
+<div class="tz-page-head">
+    <div>
+        <span class="tz-kicker">My Account</span>
+        <h1>Wishlist</h1>
+        <p>Watches you have saved for later.</p>
+    </div>
+    <span class="text-muted">@Model.Count saved</span>
+</div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
-    }
+<partial name="_Alerts" />
 
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
-
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-info">
-            Your wishlist is currently empty.
-        </div>
-
-        <a asp-controller="Products"
-           asp-action="Index"
-           class="btn btn-primary">
-            Browse Products
-        </a>
-    }
-    else
-    {
-        <div class="row g-4">
-            @foreach (var item in Model)
-            {
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm">
+@if (Model.Count == 0)
+{
+    <div class="tz-empty">
+        <i class="bi bi-heart"></i>
+        <h5>Your wishlist is empty</h5>
+        <p>Tap the heart on any watch to save it here.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Browse watches</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+        @foreach (var item in Model)
+        {
+            var hasDiscount = item.DiscountPrice.HasValue && item.DiscountPrice.Value < item.Price;
+            var finalPrice = hasDiscount ? item.DiscountPrice!.Value : item.Price;
+            <div class="col">
+                <article class="tz-product">
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="tz-product-media">
                         @if (!string.IsNullOrEmpty(item.ImageUrl))
                         {
-                            <img src="@item.ImageUrl"
-                                 class="card-img-top"
-                                 alt="@item.ProductName"
-                                 style="height:220px;object-fit:contain;" />
+                            <img src="@item.ImageUrl" alt="@item.ProductName" loading="lazy" />
                         }
-
-                        <div class="card-body">
-                            <h5 class="card-title">@item.ProductName</h5>
-
-                            <p class="mb-2">
-                                @if (item.DiscountPrice.HasValue)
-                                {
-                                    <span class="fw-bold text-danger">
-                                        @item.DiscountPrice.Value.ToString("N2")
-                                    </span>
-                                    <del class="text-muted ms-2">
-                                        @item.Price.ToString("N2")
-                                    </del>
-                                }
-                                else
-                                {
-                                    <span class="fw-bold">
-                                        @item.Price.ToString("N2")
-                                    </span>
-                                }
-                            </p>
-
-                            <p>
-                                @if (item.InStock)
-                                {
-                                    <span class="badge bg-success">In Stock</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">Out of Stock</span>
-                                }
-                            </p>
-
-                            <small class="text-muted">
-                                Added: @item.AddedAt.ToString("dd MMM yyyy")
-                            </small>
-
-                            <div class="d-flex gap-2 mt-3">
-                                <a asp-controller="Products"
-                                   asp-action="Details"
-                                   asp-route-id="@item.ProductId"
-                                   class="btn btn-primary btn-sm">
-                                    View Product
-                                </a>
-
-                                <form asp-action="Remove" method="post">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden"
-                                           name="productId"
-                                           value="@item.ProductId" />
-
-                                    <button type="submit"
-                                            class="btn btn-outline-danger btn-sm">
-                                        Remove
-                                    </button>
+                        else
+                        {
+                            <span class="tz-noimg"><i class="bi bi-watch"></i>Image coming soon</span>
+                        }
+                    </a>
+                    <div class="tz-product-body">
+                        <h3 class="tz-product-name"><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.ProductName</a></h3>
+                        <div class="tz-price">
+                            <strong>Rs. @finalPrice.ToString("N0")</strong>
+                            @if (hasDiscount)
+                            {
+                                <del>Rs. @item.Price.ToString("N0")</del>
+                            }
+                        </div>
+                        <span class="tz-stock @(item.InStock ? "in" : "out")">@(item.InStock ? "In stock" : "Out of stock")</span>
+                        <small class="text-muted mt-1">Saved on @item.AddedAt.ToString("dd MMM yyyy")</small>
+                        <div class="tz-product-actions">
+                            @if (item.InStock && User.IsInRole(global::TimeZone.Domain.Constants.RoleNames.Customer))
+                            {
+                                <form asp-controller="Cart" asp-action="Add" method="post">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-bag-plus me-1"></i>Add to Cart</button>
                                 </form>
-                            </div>
+                            }
+                            <form asp-action="Remove" method="post" style="flex:0 0 auto;">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove from wishlist"><i class="bi bi-trash"></i></button>
+                            </form>
                         </div>
                     </div>
-                </div>
-            }
-        </div>
-    }
-</div>
+                </article>
+            </div>
+        }
+    </div>
+}

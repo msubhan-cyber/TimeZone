@@ -1,33 +1,43 @@
-﻿@model ProfileDto
+@model ProfileDto
 @{
     ViewData["Title"] = "My profile";
+    Layout = "_AccountLayout";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <h2 class="mb-4">My profile</h2>
+<div class="tz-page-head">
+    <div>
+        <span class="tz-kicker">My Account</span>
+        <h1>Profile</h1>
+        <p>Your personal details and saved addresses.</p>
+    </div>
+    <a asp-action="Edit" class="btn btn-gold"><i class="bi bi-pencil me-1"></i>Edit profile</a>
+</div>
 
-        @if (TempData["Success"] is string success)
-        {
-            <div class="alert alert-success">@success</div>
-        }
-        @if (TempData["Error"] is string error)
-        {
-            <div class="alert alert-danger">@error</div>
-        }
+<partial name="_Alerts" />
 
-        <dl class="row">
-            <dt class="col-sm-4">Full name</dt>
-            <dd class="col-sm-8">@Model.FullName</dd>
-            <dt class="col-sm-4">Email</dt>
-            <dd class="col-sm-8">@Model.Email</dd>
-            <dt class="col-sm-4">Phone</dt>
-            <dd class="col-sm-8">@(Model.PhoneNumber ?? "-")</dd>
-            <dt class="col-sm-4">Saved addresses</dt>
-            <dd class="col-sm-8">@Model.Addresses.Count</dd>
-        </dl>
-
-        <a asp-action="Edit" class="btn btn-dark">Edit profile</a>
-        <a asp-action="Addresses" class="btn btn-outline-dark">My addresses</a>
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-person text-gold me-2"></i>Personal details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted fw-normal">Full name</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.FullName</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Email</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+                    <dt class="col-sm-4 text-muted fw-normal">Phone</dt>
+                    <dd class="col-sm-8 mb-0">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "Not added" : Model.PhoneNumber)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <a asp-action="Addresses" class="tz-kpi">
+            <i class="bi bi-geo-alt"></i>
+            <div>
+                <small>Saved addresses</small>
+                <strong>@Model.Addresses.Count</strong>
+            </div>
+        </a>
     </div>
 </div>

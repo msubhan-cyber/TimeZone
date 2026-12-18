@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TimeZone.Application.DTOs.Catalog;
 using TimeZone.Application.Interfaces.Services;
+using TimeZone.Web.Extensions;
 using TimeZone.Web.ViewModels.Catalog;
 
 namespace TimeZone.Web.Controllers;
@@ -38,6 +39,9 @@ public class ProductsController : Controller
             Brands = await _brandService.GetAllAsync()
         };
 
+        ViewData[ProductRatingExtensions.ViewDataKey] =
+            await _reviewService.GetRatingsAsync(products.Items.Select(p => p.Id));
+
         return View(viewModel);
     }
 
@@ -60,6 +64,18 @@ public class ProductsController : Controller
             Reviews = reviews,
             AverageRating = averageRating
         };
+
+        var related = await _productService.SearchAsync(new ProductFilterDto
+        {
+            CategoryId = product.CategoryId,
+            Page = 1,
+            PageSize = 5
+        });
+
+        var relatedItems = related.Items.Where(p => p.Id != id).Take(4).ToList();
+        ViewData["RelatedProducts"] = relatedItems;
+        ViewData[ProductRatingExtensions.ViewDataKey] =
+            await _reviewService.GetRatingsAsync(relatedItems.Select(p => p.Id));
 
         return View(viewModel);
     }

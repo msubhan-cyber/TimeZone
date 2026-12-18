@@ -1,0 +1,48 @@
+@using global::TimeZone.Domain.Constants
+@{
+    Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isCustomer = User.IsInRole(RoleNames.Customer);
+    var name = User.Identity?.Name ?? "";
+    string Active(string c, params string[] actions) =>
+        controller == c && (actions.Length == 0 || actions.Contains(action)) ? "active" : "";
+}
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <nav class="tz-account-nav" aria-label="My account">
+            <div class="tz-account-user">
+                <span class="tz-avatar">@(string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpper())</span>
+                <div>
+                    <strong>My Account</strong>
+                    <small>@name</small>
+                </div>
+            </div>
+            <a class="@Active("Profile", "Index", "Edit")" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>Profile</a>
+            <a class="@Active("Profile", "Addresses", "AddAddress", "EditAddress")" asp-area="" asp-controller="Profile" asp-action="Addresses"><i class="bi bi-geo-alt"></i>Addresses</a>
+            @if (isCustomer)
+            {
+                <a class="@Active("Orders")" asp-area="" asp-controller="Orders" asp-action="Index"><i class="bi bi-box-seam"></i>My Orders</a>
+                <a class="@Active("Wishlist")" asp-area="" asp-controller="Wishlist" asp-action="Index"><i class="bi bi-heart"></i>Wishlist</a>
+                <a class="@Active("Returns")" asp-area="" asp-controller="Returns" asp-action="Index"><i class="bi bi-arrow-return-left"></i>Returns</a>
+                <a class="@Active("Warranties")" asp-area="" asp-controller="Warranties" asp-action="Index"><i class="bi bi-shield-check"></i>Warranties</a>
+                <a asp-area="" asp-controller="Cart" asp-action="Index"><i class="bi bi-bag"></i>Cart</a>
+            }
+            @if (User.IsInRole(RoleNames.Admin))
+            {
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Admin Panel</a>
+            }
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="mt-2">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+            </form>
+        </nav>
+    </aside>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

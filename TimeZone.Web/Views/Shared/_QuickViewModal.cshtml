@@ -1,0 +1,56 @@
+@using global::TimeZone.Domain.Constants
+@{
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+    var isCustomer = User.IsInRole(RoleNames.Customer);
+    var isGuest = User.Identity?.IsAuthenticated != true;
+}
+
+<div class="modal fade" id="tzQuickView" tabindex="-1" aria-labelledby="tzQuickViewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body p-4">
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-6">
+                        <div class="tz-qv-media">
+                            <img data-qv="image" class="d-none" src="" alt="" />
+                            <span data-qv="noimage" class="tz-noimg"><i class="bi bi-watch"></i>Image coming soon</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <span class="tz-product-brand" data-qv="brand"></span>
+                        <h2 class="h3 mt-1 mb-1" id="tzQuickViewTitle" data-qv="name"></h2>
+                        <p class="text-muted small mb-2" data-qv="category"></p>
+                        <p class="tz-rating mb-0" data-qv="rating"></p>
+                        <div class="tz-detail-price my-3">
+                            <strong data-qv="price"></strong>
+                            <del data-qv="oldprice"></del>
+                        </div>
+                        <p><span class="tz-stock" data-qv="stock"></span></p>
+
+                        <div class="d-grid gap-2 mt-3">
+                            @if (isCustomer)
+                            {
+                                <form asp-area="" asp-controller="Cart" asp-action="Add" method="post" data-qv="cartform">
+                                    <input type="hidden" name="productId" value="" data-qv="productid" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                    <button type="submit" class="btn btn-gold w-100"><i class="bi bi-bag-plus me-1"></i>Add to Cart</button>
+                                </form>
+                                <form asp-area="" asp-controller="Wishlist" asp-action="Add" method="post">
+                                    <input type="hidden" name="productId" value="" data-qv="productid" />
+                                    <button type="submit" class="btn btn-outline-dark w-100"><i class="bi bi-heart me-1"></i>Add to Wishlist</button>
+                                </form>
+                            }
+                            else if (isGuest)
+                            {
+                                <a class="btn btn-gold" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@currentUrl"><i class="bi bi-box-arrow-in-right me-1"></i>Log in to buy</a>
+                            }
+                            <a class="btn btn-link" href="#" data-qv="details">View full details <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

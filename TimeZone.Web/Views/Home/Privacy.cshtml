@@ -1,6 +1,63 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="tz-info-hero">
+    <div class="container">
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Privacy Policy</span>
+        </nav>
+        <span class="tz-kicker mt-3">Legal</span>
+        <h1>Privacy Policy</h1>
+        <p>How TimeZone collects, uses and protects your personal information.</p>
+    </div>
+</section>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-3 d-none d-lg-block">
+        <nav class="tz-toc">
+            <a href="#p-collect">What we collect</a>
+            <a href="#p-use">How we use it</a>
+            <a href="#p-payment">Payments</a>
+            <a href="#p-share">Sharing</a>
+            <a href="#p-security">Security</a>
+            <a href="#p-rights">Your choices</a>
+            <a href="#p-contact">Contact</a>
+        </nav>
+    </div>
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-body p-4 p-lg-5 tz-prose">
+                <p class="text-muted small">Last updated: @DateTime.Now.ToString("MMMM yyyy")</p>
+
+                <h2 id="p-collect">1. What we collect</h2>
+                <p>When you create an account or place an order we collect your name, email address, phone number and delivery addresses. We also keep a record of your orders, returns, warranties, reviews and wishlist.</p>
+
+                <h2 id="p-use">2. How we use your information</h2>
+                <ul>
+                    <li>To process and deliver your orders and keep you updated on their status.</li>
+                    <li>To manage returns, refunds and warranty claims.</li>
+                    <li>To send important account emails such as email confirmation and password reset.</li>
+                    <li>To reply to messages you send us through the contact form.</li>
+                </ul>
+
+                <h2 id="p-payment">3. Payments</h2>
+                <p>Card payments are handled by our payment partner Safepay on their secure page. We do not receive or store your card number. We only keep the payment status and reference for your order.</p>
+
+                <h2 id="p-share">4. Sharing your information</h2>
+                <p>We share only what is needed to complete your order, for example your delivery address with the courier. We do not sell your personal information.</p>
+
+                <h2 id="p-security">5. Security</h2>
+                <p>Your password is stored in a protected form and your account is accessible only after login. We take reasonable steps to protect your information from unauthorised access.</p>
+
+                <h2 id="p-rights">6. Your choices</h2>
+                <p>You can view and update your profile and addresses at any time from My Account. If you would like your account removed, please contact us.</p>
+
+                <h2 id="p-contact">7. Contact</h2>
+                <p class="mb-0">If you have any questions about this policy, please <a asp-controller="Pages" asp-action="Contact">contact us</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>

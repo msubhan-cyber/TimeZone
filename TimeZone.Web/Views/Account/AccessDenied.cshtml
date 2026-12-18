@@ -1,9 +1,15 @@
-﻿@{
+@{
     ViewData["Title"] = "Access denied";
 }
 
-<div class="text-center py-5">
-    <h2>Access denied</h2>
-    <p>You do not have permission to view this page.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-dark">Back to home</a>
+<div class="tz-auth text-center">
+    <div class="tz-auth-card">
+        <span class="tz-auth-icon"><i class="bi bi-shield-lock"></i></span>
+        <h1>Access denied</h1>
+        <p class="tz-auth-sub">You do not have permission to view this page. Please log in with the right account.</p>
+        <div class="d-grid gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-gold">Back to home</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark">Log in with another account</a>
+        </div>
+    </div>
 </div>

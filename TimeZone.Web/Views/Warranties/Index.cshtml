@@ -1,18 +1,27 @@
-﻿@using global::TimeZone.Web.Extensions
+@using global::TimeZone.Web.Extensions
 @model IReadOnlyList<global::TimeZone.Application.DTOs.Warranties.WarrantyDto>
 @{
     ViewData["Title"] = "My Warranties";
+    Layout = "_AccountLayout";
 }
 
-<h2 class="mb-4">My Warranties</h2>
+<div class="tz-page-head">
+    <div>
+        <span class="tz-kicker">My Account</span>
+        <h1>My Warranties</h1>
+        <p>Warranty cards for the watches you have bought.</p>
+    </div>
+</div>
 
 <partial name="_Alerts" />
 
 @if (Model.Count == 0)
 {
-    <div class="text-center py-5">
-        <p class="fs-5 text-muted">You have no warranties yet.</p>
-        <p class="text-muted">A warranty is issued when a watch with a warranty policy is delivered to you.</p>
+    <div class="tz-empty">
+        <i class="bi bi-shield-check"></i>
+        <h5>No warranties yet</h5>
+        <p>A warranty is issued when a watch with a warranty policy is delivered to you.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Browse watches</a>
     </div>
 }
 else

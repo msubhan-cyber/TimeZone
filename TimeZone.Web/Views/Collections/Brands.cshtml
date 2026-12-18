@@ -1,0 +1,53 @@
+@model IReadOnlyList<global::TimeZone.Application.DTOs.Catalog.BrandDto>
+@{
+    ViewData["Title"] = "Brands";
+}
+
+<div class="tz-page-head">
+    <div>
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Brands</span>
+        </nav>
+        <h1>Our Brands</h1>
+        <p>Every brand we carry is sourced directly and sold with an official warranty.</p>
+    </div>
+    <span class="text-muted">@Model.Count brands</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="tz-empty">
+        <i class="bi bi-award"></i>
+        <h5>No brands yet</h5>
+        <p>Brands will appear here as soon as they are added to the store.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Browse watches</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
+        @foreach (var brand in Model)
+        {
+            <div class="col">
+                <a asp-controller="Collections" asp-action="Brand" asp-route-id="@brand.Id" class="tz-brand-tile" style="min-height:200px;">
+                    @if (!string.IsNullOrWhiteSpace(brand.LogoUrl))
+                    {
+                        <img src="@brand.LogoUrl" alt="@brand.Name" loading="lazy" style="max-height:64px;" />
+                    }
+                    else
+                    {
+                        <span class="tz-brand-mark">@(string.IsNullOrEmpty(brand.Name) ? "?" : brand.Name.Substring(0, 1))</span>
+                    }
+                    <strong>@brand.Name</strong>
+                    @if (!string.IsNullOrWhiteSpace(brand.Description))
+                    {
+                        <small>@(brand.Description.Length > 90 ? brand.Description.Substring(0, 90) + "..." : brand.Description)</small>
+                    }
+                    <span class="text-gold small fw-semibold">Shop @brand.Name <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        }
+    </div>
+}

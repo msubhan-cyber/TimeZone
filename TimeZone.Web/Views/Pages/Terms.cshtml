@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Terms & Conditions";
+}
+
+<section class="tz-info-hero">
+    <div class="container">
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Terms &amp; Conditions</span>
+        </nav>
+        <span class="tz-kicker mt-3">Legal</span>
+        <h1>Terms &amp; Conditions</h1>
+        <p>Please read these terms carefully before using the TimeZone website or placing an order.</p>
+    </div>
+</section>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-3 d-none d-lg-block">
+        <nav class="tz-toc">
+            <a href="#t-use">Using our website</a>
+            <a href="#t-account">Your account</a>
+            <a href="#t-orders">Orders and pricing</a>
+            <a href="#t-payment">Payment</a>
+            <a href="#t-delivery">Delivery</a>
+            <a href="#t-returns">Returns and refunds</a>
+            <a href="#t-warranty">Warranty</a>
+            <a href="#t-reviews">Reviews</a>
+            <a href="#t-changes">Changes to these terms</a>
+        </nav>
+    </div>
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-body p-4 p-lg-5 tz-prose">
+                <p class="text-muted small">Last updated: @DateTime.Now.ToString("MMMM yyyy")</p>
+
+                <h2 id="t-use">1. Using our website</h2>
+                <p>By using this website you agree to these terms. You must use the site lawfully and must not try to disrupt it, access other customers' information or misuse any of its features.</p>
+
+                <h2 id="t-account">2. Your account</h2>
+                <p>You are responsible for keeping your login details safe and for all activity under your account. Please give accurate details when you register and keep your contact information and addresses up to date.</p>
+
+                <h2 id="t-orders">3. Orders and pricing</h2>
+                <p>All prices are shown in Pakistani Rupees. Placing an order is an offer to buy, and the order is accepted once we confirm it. If a product becomes unavailable or a price was shown incorrectly, we will contact you and you may cancel the order.</p>
+
+                <h2 id="t-payment">4. Payment</h2>
+                <p>You can pay online by card through our payment partner Safepay or choose cash on delivery. Online payments are processed securely by Safepay and we do not store your card details.</p>
+
+                <h2 id="t-delivery">5. Delivery</h2>
+                <p>A delivery charge is shown at checkout before you confirm. Delivery times are estimates. You can follow your order status and courier tracking from My Orders.</p>
+
+                <h2 id="t-returns">6. Returns and refunds</h2>
+                <p>You may request a return within the return period shown in your account after delivery. Returned items must be unused, undamaged and in their original packaging. Refunds are processed after the returned item is received and inspected.</p>
+
+                <h2 id="t-warranty">7. Warranty</h2>
+                <p>Eligible products are covered by the warranty policy shown on the product. Your warranty is linked to your order and can be viewed under My Warranties. Damage caused by misuse, accidents or unauthorised repairs is not covered.</p>
+
+                <h2 id="t-reviews">8. Reviews</h2>
+                <p>Customers can review products they have purchased. Reviews are moderated before they are published, and we may decline reviews that are offensive, misleading or unrelated to the product.</p>
+
+                <h2 id="t-changes">9. Changes to these terms</h2>
+                <p class="mb-0">We may update these terms from time to time. The latest version will always be available on this page. If you have any questions, please <a asp-controller="Pages" asp-action="Contact">contact us</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>

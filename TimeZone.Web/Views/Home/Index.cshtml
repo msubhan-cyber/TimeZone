@@ -1,78 +1,257 @@
-﻿
+@model global::TimeZone.Web.ViewModels.Catalog.HomeViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Luxury Watches Online";
 }
 
-<section class="py-5 text-center bg-light rounded-4 mb-5">
-    <div class="container py-5">
-        <span class="text-uppercase text-secondary fw-semibold">
-            Welcome to TimeZone
-        </span>
+<section class="tz-hero">
+    <div id="tzHeroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="3000" data-bs-pause="false">
+        <div class="carousel-indicators tz-hero-dots">
+            <button type="button" data-bs-target="#tzHeroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#tzHeroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#tzHeroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
 
-        <h1 class="display-3 fw-bold mt-3">
-            Every Second Deserves Style.
-        </h1>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="tz-hero-bg tz-hero-bg-dark" style="background-image: url('@Url.Content("~/images/hero/hero-1.jpg")');"></div>
+                <div class="tz-hero-bg tz-hero-bg-light" style="background-image: url('@Url.Content("~/images/hero/hero-light-1.jpg")'), url('@Url.Content("~/images/hero/hero-1.jpg")');"></div>
+                <div class="tz-hero-overlay"></div>
+                <div class="container tz-hero-content">
+                    <div class="tz-hero-text">
+                        <span class="tz-hero-kicker">New Collection @DateTime.Now.Year</span>
+                        <h1 class="tz-hero-title">Timeless <em>Elegance</em></h1>
+                        <p class="tz-hero-sub">Discover watches crafted for every moment, from everyday classics to bold statement pieces.</p>
+                        <div class="tz-hero-actions">
+                            <a asp-controller="Products" asp-action="Index" class="btn btn-gold btn-lg">Shop collection</a>
+                            <a asp-controller="Products" asp-action="Index" asp-route-SortBy="newest" class="btn btn-outline-light btn-lg">New arrivals</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        <p class="lead text-muted mt-3 mb-4">
-            Discover watches that combine timeless design,
-            quality craftsmanship, and everyday elegance.
-        </p>
+            <div class="carousel-item">
+                <div class="tz-hero-bg tz-hero-bg-dark" style="background-image: url('@Url.Content("~/images/hero/hero-2.jpg")');"></div>
+                <div class="tz-hero-bg tz-hero-bg-light" style="background-image: url('@Url.Content("~/images/hero/hero-light-2.jpg")'), url('@Url.Content("~/images/hero/hero-2.jpg")');"></div>
+                <div class="tz-hero-overlay"></div>
+                <div class="container tz-hero-content">
+                    <div class="tz-hero-text">
+                        <span class="tz-hero-kicker">Built to Perform</span>
+                        <h1 class="tz-hero-title">Bold &amp; <em>Precise</em></h1>
+                        <p class="tz-hero-sub">Sport, dress and everyday watches from trusted brands, each backed by an official warranty.</p>
+                        <div class="tz-hero-actions">
+                            <a asp-controller="Products" asp-action="Index" asp-route-Gender="Men" class="btn btn-gold btn-lg">Shop men</a>
+                            <a asp-controller="Products" asp-action="Index" asp-route-Gender="Women" class="btn btn-outline-light btn-lg">Shop women</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        <a asp-controller="Products"
-           asp-action="Index"
-           class="btn btn-dark btn-lg px-4">
-            Explore Collection
-        </a>
-    </div>
-</section>
-
-<section class="container mb-5">
-    <div class="text-center mb-4">
-        <h2 class="fw-bold">Why Choose TimeZone?</h2>
-        <p class="text-muted">
-            Find the perfect watch for every moment.
-        </p>
-    </div>
-
-    <div class="row g-4 text-center">
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm p-4">
-                <h5 class="fw-bold">Quality Collection</h5>
-                <p class="text-muted mb-0">
-                    Explore carefully selected watches and accessories.
-                </p>
+            <div class="carousel-item">
+                <div class="tz-hero-bg tz-hero-bg-dark" style="background-image: url('@Url.Content("~/images/hero/hero-3.jpg")');"></div>
+                <div class="tz-hero-bg tz-hero-bg-light" style="background-image: url('@Url.Content("~/images/hero/hero-light-3.jpg")'), url('@Url.Content("~/images/hero/hero-3.jpg")');"></div>
+                <div class="tz-hero-overlay"></div>
+                <div class="container tz-hero-content">
+                    <div class="tz-hero-text">
+                        <span class="tz-hero-kicker">Secure Online Payment</span>
+                        <h1 class="tz-hero-title">Gift a <em>Moment</em></h1>
+                        <p class="tz-hero-sub">Pay by card or cash on delivery, track your order live, and return within 7 days.</p>
+                        <div class="tz-hero-actions">
+                            <a asp-controller="Products" asp-action="Index" class="btn btn-gold btn-lg">Find a gift</a>
+                            <a asp-controller="Collections" asp-action="Brands" class="btn btn-outline-light btn-lg">Explore brands</a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm p-4">
-                <h5 class="fw-bold">Timeless Style</h5>
-                <p class="text-muted mb-0">
-                    Discover designs suitable for every occasion.
-                </p>
+        <button class="carousel-control-prev tz-hero-arrow" type="button" data-bs-target="#tzHeroCarousel" data-bs-slide="prev">
+            <i class="bi bi-chevron-left"></i>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next tz-hero-arrow" type="button" data-bs-target="#tzHeroCarousel" data-bs-slide="next">
+            <i class="bi bi-chevron-right"></i>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</section>
+
+<section class="tz-strip">
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <div class="tz-feature">
+                <i class="bi bi-patch-check"></i>
+                <div>
+                    <h6>100% Genuine</h6>
+                    <p>Original brands only</p>
+                </div>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm p-4">
-                <h5 class="fw-bold">Easy Shopping</h5>
-                <p class="text-muted mb-0">
-                    Browse products, compare options, and shop conveniently.
-                </p>
+        <div class="col-6 col-lg-3">
+            <div class="tz-feature">
+                <i class="bi bi-shield-check"></i>
+                <div>
+                    <h6>Official Warranty</h6>
+                    <p>Digital warranty card</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="tz-feature">
+                <i class="bi bi-truck"></i>
+                <div>
+                    <h6>Tracked Delivery</h6>
+                    <p>Follow every step</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="tz-feature">
+                <i class="bi bi-arrow-repeat"></i>
+                <div>
+                    <h6>Easy Returns</h6>
+                    <p>7 day return policy</p>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="bg-dark text-white rounded-4 p-5 text-center mb-4">
-    <h2 class="fw-bold">Find Your Perfect Watch</h2>
-    <p class="text-white-50 mt-2">
-        Your next favorite timepiece is waiting.
-    </p>
+<div class="mt-4">
+    <partial name="_Alerts" />
+</div>
 
-    <a asp-controller="Products"
-       asp-action="Index"
-       class="btn btn-light px-4 mt-2">
-        Shop Now
-    </a>
+<section class="tz-section">
+    <div class="tz-section-head center">
+        <span class="tz-kicker">Shop by Style</span>
+        <h2>Find Your Perfect Watch</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <a asp-controller="Products" asp-action="Index" asp-route-Gender="Men" class="tz-gender-card">
+                <span class="tz-gender-bg tz-bg-dark" style="background-image: url('@Url.Content("~/images/hero/hero-2.jpg")');"></span>
+                <span class="tz-gender-bg tz-bg-light" style="background-image: url('@Url.Content("~/images/hero/hero-light-2.jpg")'), url('@Url.Content("~/images/hero/hero-2.jpg")');"></span>
+                <span class="tz-gender-body">
+                    <span>Collection</span>
+                    <h3>Men's Watches</h3>
+                    <span>Shop now <i class="bi bi-arrow-right"></i></span>
+                </span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Products" asp-action="Index" asp-route-Gender="Women" class="tz-gender-card">
+                <span class="tz-gender-bg tz-bg-dark" style="background-image: url('@Url.Content("~/images/hero/hero-1.jpg")');"></span>
+                <span class="tz-gender-bg tz-bg-light" style="background-image: url('@Url.Content("~/images/hero/hero-light-1.jpg")'), url('@Url.Content("~/images/hero/hero-1.jpg")');"></span>
+                <span class="tz-gender-body">
+                    <span>Collection</span>
+                    <h3>Women's Watches</h3>
+                    <span>Shop now <i class="bi bi-arrow-right"></i></span>
+                </span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Products" asp-action="Index" asp-route-Gender="Unisex" class="tz-gender-card">
+                <span class="tz-gender-bg tz-bg-dark" style="background-image: url('@Url.Content("~/images/hero/hero-3.jpg")');"></span>
+                <span class="tz-gender-bg tz-bg-light" style="background-image: url('@Url.Content("~/images/hero/hero-light-3.jpg")'), url('@Url.Content("~/images/hero/hero-3.jpg")');"></span>
+                <span class="tz-gender-body">
+                    <span>Collection</span>
+                    <h3>Unisex Watches</h3>
+                    <span>Shop now <i class="bi bi-arrow-right"></i></span>
+                </span>
+            </a>
+        </div>
+    </div>
 </section>
+
+<section class="tz-section">
+    <div class="tz-section-head">
+        <div>
+            <span class="tz-kicker">Just In</span>
+            <h2>New Arrivals</h2>
+        </div>
+        <a asp-controller="Products" asp-action="Index" asp-route-SortBy="newest" class="btn btn-outline-dark">View all <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+
+    @if (Model.NewArrivals.Count == 0)
+    {
+        <div class="tz-empty">
+            <i class="bi bi-watch"></i>
+            <h5>New watches are on the way</h5>
+            <p>Our latest collection will appear here as soon as it is added to the store.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4">
+            @foreach (var product in Model.NewArrivals)
+            {
+                <div class="col">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.OnSale.Count > 0)
+{
+    <section class="tz-section">
+        <div class="tz-section-head">
+            <div>
+                <span class="tz-kicker">Limited Offers</span>
+                <h2>On Sale Now</h2>
+            </div>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-outline-dark">Shop all <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+            @foreach (var product in Model.OnSale)
+            {
+                <div class="col">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Brands.Count > 0)
+{
+    <section class="tz-section">
+        <div class="tz-section-head">
+            <div>
+                <span class="tz-kicker">Trusted Names</span>
+                <h2>Shop by Brand</h2>
+            </div>
+            <a asp-controller="Collections" asp-action="Brands" class="btn btn-outline-dark">All brands <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+            @foreach (var brand in Model.Brands)
+            {
+                <div class="col">
+                    <a asp-controller="Collections" asp-action="Brand" asp-route-id="@brand.Id" class="tz-brand-tile">
+                        @if (!string.IsNullOrWhiteSpace(brand.LogoUrl))
+                        {
+                            <img src="@brand.LogoUrl" alt="@brand.Name" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="tz-brand-mark">@(string.IsNullOrEmpty(brand.Name) ? "?" : brand.Name.Substring(0, 1))</span>
+                        }
+                        <strong>@brand.Name</strong>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="tz-cta">
+    <span class="tz-kicker">Need Help Choosing?</span>
+    <h2>Your Next Favourite Timepiece Is Waiting</h2>
+    <p>Compare models side by side, read genuine reviews and pay securely online or on delivery.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold btn-lg">Shop now</a>
+        <a asp-controller="Pages" asp-action="Contact" class="btn btn-outline-light btn-lg">Talk to us</a>
+    </div>
+</section>
+
+<partial name="_QuickViewModal" />

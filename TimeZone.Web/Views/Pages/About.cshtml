@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "About Us";
+}
+
+<section class="tz-info-hero">
+    <div class="container">
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>About Us</span>
+        </nav>
+        <span class="tz-kicker mt-3">Our Story</span>
+        <h1>Time, Done Right.</h1>
+        <p>TimeZone is an online watch store built for people who care about what they wear on their wrist. We bring genuine watches from trusted brands to your door, with honest prices and real after-sales support.</p>
+    </div>
+</section>
+
+<section class="row g-4 g-lg-5 align-items-center mb-5">
+    <div class="col-lg-6">
+        <div class="rounded-4 overflow-hidden" style="aspect-ratio:4/3;background:#111114 url('@Url.Content("~/images/hero/hero-2.jpg")') center/cover;"></div>
+    </div>
+    <div class="col-lg-6">
+        <span class="tz-kicker">Who We Are</span>
+        <h2 class="mt-2 mb-3">A store made for watch lovers</h2>
+        <p class="text-muted" style="line-height:1.8;">We started TimeZone with a simple idea: buying a watch online should feel as safe and personal as buying one in a boutique. Every watch in our catalogue is sourced from authorised channels, checked before dispatch and delivered with its official warranty.</p>
+        <p class="text-muted" style="line-height:1.8;">Whether you are looking for an everyday classic, a sporty chronograph or a gift for someone special, our collection and our team are here to help you choose with confidence.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Shop the collection</a>
+            <a asp-controller="Pages" asp-action="Contact" class="btn btn-outline-dark">Contact us</a>
+        </div>
+    </div>
+</section>
+
+<section class="tz-section">
+    <div class="tz-section-head center">
+        <span class="tz-kicker">Why TimeZone</span>
+        <h2>What We Promise</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="tz-value">
+                <i class="bi bi-patch-check"></i>
+                <h5>Only Genuine</h5>
+                <p>Every watch is original and comes from an authorised source. No copies, ever.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="tz-value">
+                <i class="bi bi-shield-check"></i>
+                <h5>Real Warranty</h5>
+                <p>Your warranty is registered with your order and always available in your account.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="tz-value">
+                <i class="bi bi-lock"></i>
+                <h5>Safe Payment</h5>
+                <p>Pay by card through Safepay or choose cash on delivery, whichever you prefer.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="tz-value">
+                <i class="bi bi-arrow-repeat"></i>
+                <h5>Easy Returns</h5>
+                <p>Changed your mind? Request a return from your account within 7 days of delivery.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="tz-cta">
+    <span class="tz-kicker">Questions?</span>
+    <h2>We Are Here to Help</h2>
+    <p>Read our frequently asked questions or send us a message and our team will get back to you.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a asp-controller="Pages" asp-action="Faq" class="btn btn-gold btn-lg">Read the FAQ</a>
+        <a asp-controller="Pages" asp-action="Contact" class="btn btn-outline-light btn-lg">Contact us</a>
+    </div>
+</section>

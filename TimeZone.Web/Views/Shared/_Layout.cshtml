@@ -1,81 +1,153 @@
-﻿
+@using global::TimeZone.Domain.Constants
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    string Active(string c, string? a = null) => controller == c && (a == null || action == a) ? "active" : "";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TimeZone.Web</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - TimeZone</title>
+    <script>
+        (function () {
+            var theme = "light";
+            try {
+                theme = localStorage.getItem("tz-theme") || "light";
+            } catch (e) {
+            }
+            document.documentElement.setAttribute("data-bs-theme", theme);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TimeZone.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TimeZone</a>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg tz-navbar">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TIME<span>ZONE</span></a>
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <div class="d-flex align-items-center gap-2 d-lg-none ms-auto me-2">
+                    <button type="button" class="tz-theme-toggle" data-tz-theme-toggle aria-label="Switch light or dark mode">
+                        <i class="bi bi-moon-stars-fill tz-icon-moon"></i>
+                        <i class="bi bi-sun-fill tz-icon-sun"></i>
+                    </button>
+                </div>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav mx-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @Active("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        @await Component.InvokeAsync("NavCatalog")
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Collections", "Brands")" asp-area="" asp-controller="Collections" asp-action="Brands">Brands</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Products" asp-action="Index">Products</a>
+                            <a class="nav-link @Active("Compare")" asp-area="" asp-controller="Compare" asp-action="Index">Compare</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link @Active("Pages", "About")" asp-area="" asp-controller="Pages" asp-action="About">About Us</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Pages", "Contact")" asp-area="" asp-controller="Pages" asp-action="Contact">Contact</a>
                         </li>
                     </ul>
 
-                    <ul class="navbar-nav align-items-center">
-                        @if (User.Identity?.IsAuthenticated == true &&
-                             User.IsInRole("Customer"))
+                    <ul class="navbar-nav flex-row flex-wrap align-items-center gap-2">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link tz-icon-btn" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Search">
+                                <i class="bi bi-search"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end p-3" style="min-width:300px;">
+                                <form asp-area="" asp-controller="Products" asp-action="Index" method="get" class="tz-search" role="search">
+                                    <i class="bi bi-search"></i>
+                                    <input type="search" name="Search" class="form-control" placeholder="Search watches or brands" aria-label="Search" />
+                                </form>
+                            </div>
+                        </li>
+
+                        <li class="nav-item d-none d-lg-block">
+                            <button type="button" class="tz-theme-toggle" data-tz-theme-toggle title="Light / Dark mode" aria-label="Switch light or dark mode">
+                                <i class="bi bi-moon-stars-fill tz-icon-moon"></i>
+                                <i class="bi bi-sun-fill tz-icon-sun"></i>
+                            </button>
+                        </li>
+
+                        @if (!isAdmin)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Wishlist" asp-action="Index">
-                                    Wishlist
+                                <a class="nav-link tz-icon-btn" asp-area="" asp-controller="Wishlist" asp-action="Index" title="Wishlist">
+                                    <i class="bi bi-heart"></i>
                                 </a>
+                            </li>
+                            <li class="nav-item">
+                                @if (User.IsInRole(RoleNames.Customer))
+                                {
+                                    @await Component.InvokeAsync("CartCount")
+                                }
+                                else
+                                {
+                                    <a class="nav-link tz-icon-btn" asp-area="" asp-controller="Cart" asp-action="Index" title="Cart">
+                                        <i class="bi bi-bag"></i>
+                                    </a>
+                                }
                             </li>
                         }
 
-                        <li class="nav-item me-3">
-                            @await Component.InvokeAsync("CartCount")
-                        </li>
-
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (isSignedIn)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Account"
-                                   asp-action="Profile">My Profile</a>
-                            </li>
-
-                            <li class="nav-item">
-                                <form asp-area="" asp-controller="Account"
-                                      asp-action="Logout" method="post">
-                                    <button type="submit" class="nav-link btn btn-link">
-                                        Logout
-                                    </button>
-                                </form>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link tz-icon-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="My Account">
+                                    <i class="bi bi-person"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><h6 class="dropdown-header">Signed in as</h6></li>
+                                    <li><span class="dropdown-item-text small text-muted">@User.Identity?.Name</span></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    @if (isAdmin)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Admin Panel</a></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>My Profile</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Addresses"><i class="bi bi-geo-alt"></i>My Addresses</a></li>
+                                    @if (User.IsInRole(RoleNames.Customer))
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Orders" asp-action="Index"><i class="bi bi-box-seam"></i>My Orders</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Wishlist" asp-action="Index"><i class="bi bi-heart"></i>Wishlist</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Returns" asp-action="Index"><i class="bi bi-arrow-return-left"></i>My Returns</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Warranties" asp-action="Index"><i class="bi bi-shield-check"></i>My Warranties</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i>Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Account"
-                                   asp-action="Login">Login</a>
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Login</a>
                             </li>
-
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Account"
-                                   asp-action="Register">Register</a>
+                                <a class="btn btn-sm btn-gold" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
                             </li>
                         }
                     </ul>
@@ -84,16 +156,55 @@
         </nav>
     </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <main role="main" class="container tz-page">
+        @RenderBody()
+    </main>
 
-    <footer class="border-top footer text-muted">
+    <footer class="tz-footer">
         <div class="container">
-            &copy; 2026 - TimeZone.Web -
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="tz-footer-brand mb-2">TIME<span>ZONE</span></div>
+                    <p class="mb-3">Genuine watches from the brands you trust, with official warranty, secure payment and easy returns.</p>
+                    <div class="tz-social d-flex gap-2">
+                        <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <h6 class="mb-3">Shop</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><a asp-area="" asp-controller="Products" asp-action="Index">All Watches</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Products" asp-action="Index" asp-route-Gender="Men">Men</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Products" asp-action="Index" asp-route-Gender="Women">Women</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Collections" asp-action="Brands">Brands</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Collections" asp-action="Categories">Categories</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <h6 class="mb-3">Customer Care</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><a asp-area="" asp-controller="Orders" asp-action="Index">Track Order</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Returns" asp-action="Index">Returns</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Warranties" asp-action="Index">Warranty</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Pages" asp-action="Faq">FAQ</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Pages" asp-action="Contact">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <h6 class="mb-3">Company</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><a asp-area="" asp-controller="Pages" asp-action="About">About Us</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                        <li class="mb-2"><a asp-area="" asp-controller="Pages" asp-action="Terms">Terms &amp; Conditions</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="tz-footer-bottom d-flex flex-wrap justify-content-between gap-2">
+                <span>&copy; @DateTime.Now.Year TimeZone. All rights reserved.</span>
+                <span><i class="bi bi-lock me-1"></i>Secure payments by Safepay &middot; Cash on Delivery</span>
+            </div>
         </div>
     </footer>
 

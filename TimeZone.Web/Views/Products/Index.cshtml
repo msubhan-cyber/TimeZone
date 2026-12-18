@@ -1,128 +1,281 @@
-﻿
-@model global::TimeZone.Web.ViewModels.Catalog.ProductListViewModel
+﻿@model global::TimeZone.Web.ViewModels.Catalog.ProductListViewModel
 @{
-    ViewData["Title"] = "Watches";
     var filter = Model.Filter;
     var products = Model.Products;
-    var categories = Model.Categories;
-    var brands = Model.Brands;
+    var selectedBrand = filter.BrandId.HasValue ? Model.Brands.FirstOrDefault(b => b.Id == filter.BrandId.Value) : null;
+    var selectedCategory = filter.CategoryId.HasValue ? Model.Categories.FirstOrDefault(c => c.Id == filter.CategoryId.Value) : null;
+    var gender = filter.Gender?.ToString();
+
+    string title;
+    string subtitle;
+    if (!string.IsNullOrWhiteSpace(filter.Search))
+    {
+        title = "Search Results";
+        subtitle = $"Showing results for \"{filter.Search}\"";
+    }
+    else if (selectedBrand != null)
+    {
+        title = selectedBrand.Name;
+        subtitle = string.IsNullOrWhiteSpace(selectedBrand.Description) ? $"Explore every {selectedBrand.Name} watch in our store." : selectedBrand.Description!;
+    }
+    else if (selectedCategory != null)
+    {
+        title = selectedCategory.Name;
+        subtitle = string.IsNullOrWhiteSpace(selectedCategory.Description) ? $"Browse our {selectedCategory.Name} collection." : selectedCategory.Description!;
+    }
+    else if (gender != null)
+    {
+        title = $"{gender}'s Watches";
+        subtitle = $"Hand-picked {gender.ToLower()} watches from the brands you trust.";
+        if (gender == "Unisex")
+        {
+            title = "Unisex Watches";
+            subtitle = "Designs that look great on every wrist.";
+        }
+    }
+    else if (filter.SortBy == "newest")
+    {
+        title = "New Arrivals";
+        subtitle = "The latest watches added to our collection.";
+    }
+    else
+    {
+        title = "All Watches";
+        subtitle = "Browse the full TimeZone collection.";
+    }
+
+    ViewData["Title"] = title;
+
+    Dictionary<string, object?> BaseValues() => new()
+    {
+        ["Search"] = filter.Search,
+        ["CategoryId"] = filter.CategoryId,
+        ["BrandId"] = filter.BrandId,
+        ["Gender"] = gender,
+        ["MinPrice"] = filter.MinPrice,
+        ["MaxPrice"] = filter.MaxPrice,
+        ["SortBy"] = filter.SortBy
+    };
+
+    string LinkWithout(string key)
+    {
+        var values = BaseValues();
+        values.Remove(key);
+        return Url.Action("Index", "Products", values)!;
+    }
+
+    string LinkWith(string key, object? value)
+    {
+        var values = BaseValues();
+        values[key] = value;
+        return Url.Action("Index", "Products", values)!;
+    }
+
+    var hasFilters = !string.IsNullOrWhiteSpace(filter.Search) || filter.CategoryId.HasValue || filter.BrandId.HasValue
+        || filter.Gender.HasValue || filter.MinPrice.HasValue || filter.MaxPrice.HasValue;
+
+    var firstItem = products.TotalCount == 0 ? 0 : (products.PageNumber - 1) * products.PageSize + 1;
+    var lastItem = Math.Min(products.PageNumber * products.PageSize, products.TotalCount);
+    var startPage = Math.Max(1, products.PageNumber - 2);
+    var endPage = Math.Min(products.TotalPages, products.PageNumber + 2);
 }
 
-<div class="row">
-    <div class="col-lg-3 mb-4">
-        <form method="get" asp-controller="Products" asp-action="Index">
-            <div class="mb-3">
-                <label class="form-label">Search</label>
-                <input name="Search" value="@filter.Search"
-                       class="form-control" placeholder="Name, SKU or brand" />
-            </div>
+<div class="tz-page-head">
+    <div>
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <a asp-controller="Products" asp-action="Index">Watches</a>
+            @if (title != "All Watches")
+            {
+                <i class="bi bi-chevron-right"></i>
+                <span>@title</span>
+            }
+        </nav>
+        <h1>@title</h1>
+        <p>@subtitle</p>
+    </div>
+    @if (selectedBrand != null && !string.IsNullOrWhiteSpace(selectedBrand.LogoUrl))
+    {
+        <img src="@selectedBrand.LogoUrl" alt="@selectedBrand.Name" style="max-height:64px;max-width:160px;object-fit:contain;" />
+    }
+</div>
 
-            <div class="mb-3">
-                <label class="form-label">Category</label>
-                <select name="CategoryId" class="form-select">
-                    <option value="">All</option>
-                    @foreach (var c in categories)
-                    {
-                        <option value="@c.Id" selected="@(filter.CategoryId == c.Id)">
-                            @c.Name
-                        </option>
-                    }
-                </select>
-            </div>
+<partial name="_Alerts" />
 
-            <div class="mb-3">
-                <label class="form-label">Brand</label>
-                <select name="BrandId" class="form-select">
-                    <option value="">All</option>
-                    @foreach (var b in brands)
-                    {
-                        <option value="@b.Id" selected="@(filter.BrandId == b.Id)">
-                            @b.Name
-                        </option>
-                    }
-                </select>
+<form method="get" asp-controller="Products" asp-action="Index" class="tz-shop-bar" id="tzFilters">
+    <div class="row g-3 align-items-center mb-3">
+        <div class="col-lg">
+            <div class="tz-search">
+                <i class="bi bi-search"></i>
+                <input type="search" name="Search" value="@filter.Search" class="form-control" placeholder="Search by watch name, SKU or brand" aria-label="Search watches" />
             </div>
-
-            <div class="mb-3">
-                <label class="form-label">Gender</label>
-                <select name="Gender" class="form-select">
-                    <option value="">All</option>
-                    <option value="Men" selected="@(filter.Gender?.ToString() == "Men")">Men</option>
-                    <option value="Women" selected="@(filter.Gender?.ToString() == "Women")">Women</option>
-                    <option value="Unisex" selected="@(filter.Gender?.ToString() == "Unisex")">Unisex</option>
-                </select>
+        </div>
+        <div class="col-lg-auto">
+            <div class="btn-group tz-gender-tabs w-100" role="group" aria-label="Gender">
+                <a href="@LinkWithout("Gender")" class="btn @(gender == null ? "btn-dark" : "btn-outline-dark")">All</a>
+                <a href="@LinkWith("Gender", "Men")" class="btn @(gender == "Men" ? "btn-dark" : "btn-outline-dark")">Men</a>
+                <a href="@LinkWith("Gender", "Women")" class="btn @(gender == "Women" ? "btn-dark" : "btn-outline-dark")">Women</a>
+                <a href="@LinkWith("Gender", "Unisex")" class="btn @(gender == "Unisex" ? "btn-dark" : "btn-outline-dark")">Unisex</a>
             </div>
-
-            <div class="row mb-3">
-                <div class="col">
-                    <label class="form-label">Min price</label>
-                    <input name="MinPrice" type="number" min="0"
-                           value="@filter.MinPrice" class="form-control" />
-                </div>
-                <div class="col">
-                    <label class="form-label">Max price</label>
-                    <input name="MaxPrice" type="number" min="0"
-                           value="@filter.MaxPrice" class="form-control" />
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Sort by</label>
-                <select name="SortBy" class="form-select">
-                    <option value="">Newest</option>
-                    <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price: low to high</option>
-                    <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price: high to low</option>
-                    <option value="name" selected="@(filter.SortBy == "name")">Name</option>
-                </select>
-            </div>
-
-            <button type="submit" class="btn btn-dark w-100">Apply</button>
-            <a asp-action="Index" class="btn btn-outline-secondary w-100 mt-2">Clear</a>
-        </form>
+        </div>
     </div>
 
-    <div class="col-lg-9">
-        <h2 class="mb-3">
-            Watches
-            <small class="text-muted fs-6">(@products.TotalCount)</small>
-        </h2>
+    <div class="row g-3 tz-filter-grid align-items-end">
+        <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label" for="fCategory">Category</label>
+            <select id="fCategory" name="CategoryId" class="form-select" data-tz-autosubmit>
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(filter.CategoryId == c.Id)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label" for="fBrand">Brand</label>
+            <select id="fBrand" name="BrandId" class="form-select" data-tz-autosubmit>
+                <option value="">All brands</option>
+                @foreach (var b in Model.Brands)
+                {
+                    <option value="@b.Id" selected="@(filter.BrandId == b.Id)">@b.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label" for="fGender">Gender</label>
+            <select id="fGender" name="Gender" class="form-select" data-tz-autosubmit>
+                <option value="">All</option>
+                <option value="Men" selected="@(gender == "Men")">Men</option>
+                <option value="Women" selected="@(gender == "Women")">Women</option>
+                <option value="Unisex" selected="@(gender == "Unisex")">Unisex</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label" for="fMin">Min price (Rs.)</label>
+            <input id="fMin" name="MinPrice" type="number" min="0" step="500" value="@filter.MinPrice" class="form-control" placeholder="0" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label" for="fMax">Max price (Rs.)</label>
+            <input id="fMax" name="MaxPrice" type="number" min="0" step="500" value="@filter.MaxPrice" class="form-control" placeholder="Any" />
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label" for="fSort">Sort by</label>
+            <select id="fSort" name="SortBy" class="form-select" data-tz-autosubmit>
+                <option value="newest" selected="@(string.IsNullOrEmpty(filter.SortBy) || filter.SortBy == "newest")">Newest first</option>
+                <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price: low to high</option>
+                <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price: high to low</option>
+                <option value="name" selected="@(filter.SortBy == "name")">Name: A to Z</option>
+            </select>
+        </div>
+    </div>
 
-        @if (products.Items.Count == 0)
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-3">
+        <div class="tz-chips">
+            @if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                <a class="tz-chip" href="@LinkWithout("Search")">"@filter.Search" <i class="bi bi-x"></i></a>
+            }
+            @if (selectedCategory != null)
+            {
+                <a class="tz-chip" href="@LinkWithout("CategoryId")">@selectedCategory.Name <i class="bi bi-x"></i></a>
+            }
+            @if (selectedBrand != null)
+            {
+                <a class="tz-chip" href="@LinkWithout("BrandId")">@selectedBrand.Name <i class="bi bi-x"></i></a>
+            }
+            @if (gender != null)
+            {
+                <a class="tz-chip" href="@LinkWithout("Gender")">@gender <i class="bi bi-x"></i></a>
+            }
+            @if (filter.MinPrice.HasValue)
+            {
+                <a class="tz-chip" href="@LinkWithout("MinPrice")">From Rs. @filter.MinPrice.Value.ToString("N0") <i class="bi bi-x"></i></a>
+            }
+            @if (filter.MaxPrice.HasValue)
+            {
+                <a class="tz-chip" href="@LinkWithout("MaxPrice")">Up to Rs. @filter.MaxPrice.Value.ToString("N0") <i class="bi bi-x"></i></a>
+            }
+        </div>
+        <div class="d-flex gap-2">
+            @if (hasFilters)
+            {
+                <a asp-action="Index" class="btn btn-outline-dark btn-sm">Clear all</a>
+            }
+            <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-funnel me-1"></i>Apply filters</button>
+        </div>
+    </div>
+</form>
+
+<div class="tz-result-bar">
+    <span class="text-muted">
+        @if (products.TotalCount > 0)
         {
-            <p class="text-muted">No products found.</p>
+            <text>Showing <strong class="text-dark">@firstItem&ndash;@lastItem</strong> of <strong class="text-dark">@products.TotalCount</strong> watches</text>
         }
         else
         {
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
-                @foreach (var p in products.Items)
-                {
-                    <div class="col">
-                        <partial name="_ProductCard" model="p" />
-                    </div>
-                }
-            </div>
+            <text>No watches found</text>
+        }
+    </span>
+    <a asp-controller="Compare" asp-action="Index" class="btn btn-link btn-sm px-0"><i class="bi bi-arrow-left-right me-1"></i>View comparison</a>
+</div>
 
-            @if (products.TotalPages > 1)
-            {
-                <nav class="mt-4">
-                    <ul class="pagination">
-                        @for (var i = 1; i <= products.TotalPages; i++)
-                        {
-                            <li class="page-item @(i == products.PageNumber ? "active" : "")">
-                                <a class="page-link" asp-action="Index"
-                                   asp-route-Page="@i"
-                                   asp-route-Search="@filter.Search"
-                                   asp-route-CategoryId="@filter.CategoryId"
-                                   asp-route-BrandId="@filter.BrandId"
-                                   asp-route-Gender="@filter.Gender"
-                                   asp-route-MinPrice="@filter.MinPrice"
-                                   asp-route-MaxPrice="@filter.MaxPrice"
-                                   asp-route-SortBy="@filter.SortBy">@i</a>
-                            </li>
-                        }
-                    </ul>
-                </nav>
-            }
+@if (products.Items.Count == 0)
+{
+    <div class="tz-empty">
+        <i class="bi bi-search"></i>
+        <h5>No watches match your filters</h5>
+        <p>Try removing a filter, widening the price range or searching with a different word.</p>
+        <a asp-action="Index" class="btn btn-gold">Show all watches</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4">
+        @foreach (var p in products.Items)
+        {
+            <div class="col">
+                <partial name="_ProductCard" model="p" />
+            </div>
         }
     </div>
-</div>
+
+    @if (products.TotalPages > 1)
+    {
+        <nav class="mt-5 d-flex justify-content-center" aria-label="Product pages">
+            <ul class="pagination flex-wrap">
+                <li class="page-item @(products.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" href="@LinkWith("Page", products.PageNumber - 1)" aria-label="Previous"><i class="bi bi-chevron-left"></i></a>
+                </li>
+                @if (startPage > 1)
+                {
+                    <li class="page-item"><a class="page-link" href="@LinkWith("Page", 1)">1</a></li>
+                    @if (startPage > 2)
+                    {
+                        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    }
+                }
+                @for (var i = startPage; i <= endPage; i++)
+                {
+                    <li class="page-item @(i == products.PageNumber ? "active" : "")">
+                        <a class="page-link" href="@LinkWith("Page", i)">@i</a>
+                    </li>
+                }
+                @if (endPage < products.TotalPages)
+                {
+                    @if (endPage < products.TotalPages - 1)
+                    {
+                        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    }
+                    <li class="page-item"><a class="page-link" href="@LinkWith("Page", products.TotalPages)">@products.TotalPages</a></li>
+                }
+                <li class="page-item @(products.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" href="@LinkWith("Page", products.PageNumber + 1)" aria-label="Next"><i class="bi bi-chevron-right"></i></a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
+
+<partial name="_QuickViewModal" />

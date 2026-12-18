@@ -1,107 +1,141 @@
-﻿
-@using TimeZone.Application.DTOs.Dashboard
+﻿@using TimeZone.Application.DTOs.Dashboard
 @model DashboardStatsDto
 
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Dashboard";
     var lowStockProducts = (IReadOnlyList<LowStockDto>)ViewBag.LowStockProducts;
 }
 
-<div class="container-fluid py-4">
-    <h2 class="mb-4">Admin Dashboard</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="tz-kicker">Overview</span>
+        <h2 class="mb-0 mt-1">Welcome back</h2>
+        <p class="text-muted mb-0">Here is what is happening in your store today, @DateTime.Now.ToString("dddd, dd MMMM yyyy").</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Products" asp-action="Create" class="btn btn-gold"><i class="bi bi-plus-lg me-1"></i>Add product</a>
+        <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-dark"><i class="bi bi-graph-up-arrow me-1"></i>Reports</a>
+    </div>
+</div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Products</h6>
-                    <h3>@Model.TotalProducts</h3>
-                </div>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <a asp-controller="Reports" asp-action="Index" class="tz-kpi">
+            <i class="bi bi-cash-stack"></i>
+            <div>
+                <small>Total sales</small>
+                <strong>Rs. @Model.TotalSales.ToString("N0")</strong>
             </div>
-        </div>
-
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Customers</h6>
-                    <h3>@Model.TotalCustomers</h3>
-                </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <a asp-controller="Orders" asp-action="Index" class="tz-kpi">
+            <i class="bi bi-receipt"></i>
+            <div>
+                <small>Total orders</small>
+                <strong>@Model.TotalOrders</strong>
             </div>
-        </div>
-
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Orders</h6>
-                    <h3>@Model.TotalOrders</h3>
-                </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <a asp-controller="Orders" asp-action="Index" asp-route-status="Pending" class="tz-kpi">
+            <i class="bi bi-hourglass-split"></i>
+            <div>
+                <small>Pending orders</small>
+                <strong>@Model.PendingOrders</strong>
             </div>
-        </div>
-
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Total Sales</h6>
-                    <h3>Rs. @Model.TotalSales.ToString("N0")</h3>
-                </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <a asp-controller="Products" asp-action="Index" class="tz-kpi">
+            <i class="bi bi-watch"></i>
+            <div>
+                <small>Products</small>
+                <strong>@Model.TotalProducts</strong>
             </div>
-        </div>
-
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Pending Orders</h6>
-                    <h3>@Model.PendingOrders</h3>
-                </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <a asp-controller="Customers" asp-action="Index" class="tz-kpi">
+            <i class="bi bi-people"></i>
+            <div>
+                <small>Customers</small>
+                <strong>@Model.TotalCustomers</strong>
             </div>
-        </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <a asp-controller="Inventory" asp-action="Index" class="tz-kpi @(Model.LowStockCount > 0 ? "warn" : "")">
+            <i class="bi bi-exclamation-triangle"></i>
+            <div>
+                <small>Low stock</small>
+                <strong>@Model.LowStockCount</strong>
+            </div>
+        </a>
+    </div>
+</div>
 
-        <div class="col-md-4 col-xl-2">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h6 class="text-muted">Low Stock</h6>
-                    <h3>@Model.LowStockCount</h3>
-                </div>
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle text-gold me-2"></i>Low stock products</span>
+                <a asp-controller="Inventory" asp-action="Index" class="btn btn-sm btn-outline-dark">Manage inventory</a>
+            </div>
+            <div class="card-body p-0">
+                @if (lowStockProducts.Count == 0)
+                {
+                    <div class="text-center py-5 px-3">
+                        <i class="bi bi-check2-circle fs-1 text-success"></i>
+                        <p class="text-muted mt-2 mb-0">All products are well stocked.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>SKU</th>
+                                    <th class="text-end">In stock</th>
+                                    <th class="text-end">Threshold</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var product in lowStockProducts)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@product.Name</td>
+                                        <td class="text-muted">@product.SKU</td>
+                                        <td class="text-end">
+                                            <span class="badge @(product.StockQuantity == 0 ? "bg-danger" : "bg-warning")">@product.StockQuantity</span>
+                                        </td>
+                                        <td class="text-end">@product.Threshold</td>
+                                        <td class="text-end">
+                                            <a asp-controller="Inventory" asp-action="History" asp-route-id="@product.ProductId" asp-route-name="@product.Name" class="btn btn-sm btn-outline-dark">History</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
             </div>
         </div>
     </div>
-
-    <div class="card shadow-sm">
-        <div class="card-header">
-            <h5 class="mb-0">Low Stock Products</h5>
-        </div>
-
-        <div class="card-body">
-            @if (lowStockProducts.Count == 0)
-            {
-                <p class="text-muted mb-0">No low-stock products found.</p>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>SKU</th>
-                                <th>Available Stock</th>
-                                <th>Threshold</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var product in lowStockProducts)
-                            {
-                                <tr>
-                                    <td>@product.Name</td>
-                                    <td>@product.SKU</td>
-                                    <td>@product.StockQuantity</td>
-                                    <td>@product.Threshold</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-lightning-charge text-gold me-2"></i>Quick actions</div>
+            <div class="card-body tz-quick d-grid gap-2">
+                <a asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i>Process orders</a>
+                <a asp-controller="Returns" asp-action="Index"><i class="bi bi-arrow-return-left"></i>Review return requests</a>
+                <a asp-controller="Reviews" asp-action="Index"><i class="bi bi-star"></i>Moderate reviews</a>
+                <a asp-controller="Inventory" asp-action="Index"><i class="bi bi-boxes"></i>Restock inventory</a>
+                <a asp-controller="Categories" asp-action="Index"><i class="bi bi-grid"></i>Manage categories</a>
+                <a asp-controller="Brands" asp-action="Index"><i class="bi bi-award"></i>Manage brands</a>
+            </div>
         </div>
     </div>
 </div>

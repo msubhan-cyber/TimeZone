@@ -1,32 +1,39 @@
-﻿@model ProfileDto
+@model ProfileDto
 @{
     ViewData["Title"] = "Edit profile";
+    Layout = "_AccountLayout";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h2 class="mb-4">Edit profile</h2>
+<div class="tz-page-head">
+    <div>
+        <span class="tz-kicker">My Account</span>
+        <h1>Edit profile</h1>
+        <p>Keep your name and phone number up to date.</p>
+    </div>
+</div>
 
-        @if (TempData["Error"] is string error)
-        {
-            <div class="alert alert-danger">@error</div>
-        }
+<partial name="_Alerts" />
 
+<div class="card" style="max-width:620px;">
+    <div class="card-body p-4">
         <form asp-action="Edit" method="post">
             <div class="mb-3">
                 <label class="form-label">Email</label>
                 <input class="form-control" value="@Model.Email" disabled />
+                <div class="form-text">Your email address cannot be changed.</div>
             </div>
             <div class="mb-3">
                 <label for="fullName" class="form-label">Full name</label>
-                <input id="fullName" name="fullName" class="form-control" value="@Model.FullName" maxlength="100" required />
+                <input id="fullName" name="fullName" class="form-control" value="@Model.FullName" maxlength="100" required autocomplete="name" />
             </div>
-            <div class="mb-3">
+            <div class="mb-4">
                 <label for="phoneNumber" class="form-label">Phone number</label>
-                <input id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" maxlength="20" />
+                <input id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" maxlength="20" autocomplete="tel" />
             </div>
-            <button type="submit" class="btn btn-dark">Save</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-gold">Save changes</button>
+                <a asp-action="Index" class="btn btn-outline-dark">Cancel</a>
+            </div>
         </form>
     </div>
 </div>

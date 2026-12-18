@@ -1,0 +1,45 @@
+@model IReadOnlyList<global::TimeZone.Application.DTOs.Catalog.CategoryDto>
+@{
+    ViewData["Title"] = "Categories";
+    var icons = new[] { "bi-watch", "bi-smartwatch", "bi-gem", "bi-stopwatch", "bi-clock-history", "bi-award" };
+}
+
+<div class="tz-page-head">
+    <div>
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Categories</span>
+        </nav>
+        <h1>Shop by Category</h1>
+        <p>Find the right style for every occasion.</p>
+    </div>
+    <span class="text-muted">@Model.Count categories</span>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="tz-empty">
+        <i class="bi bi-grid"></i>
+        <h5>No categories yet</h5>
+        <p>Categories will appear here as soon as they are added to the store.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Browse watches</a>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var category = Model[i];
+            <div class="col">
+                <a asp-controller="Products" asp-action="Index" asp-route-CategoryId="@category.Id" class="tz-value d-block text-reset">
+                    <i class="bi @(icons[i % icons.Length])"></i>
+                    <h5>@category.Name</h5>
+                    <p>@(string.IsNullOrWhiteSpace(category.Description) ? $"Explore our {category.Name} collection." : category.Description)</p>
+                    <span class="text-gold small fw-semibold d-inline-block mt-3">Shop now <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        }
+    </div>
+}

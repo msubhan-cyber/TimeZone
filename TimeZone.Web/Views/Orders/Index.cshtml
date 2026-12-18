@@ -1,18 +1,27 @@
-﻿@using global::TimeZone.Web.Extensions
+@using global::TimeZone.Web.Extensions
 @model IReadOnlyList<global::TimeZone.Application.DTOs.Orders.OrderSummaryDto>
 @{
     ViewData["Title"] = "My Orders";
+    Layout = "_AccountLayout";
 }
 
-<h2 class="mb-4">My Orders</h2>
+<div class="tz-page-head">
+    <div>
+        <span class="tz-kicker">My Account</span>
+        <h1>My Orders</h1>
+        <p>Track orders, view details and request returns.</p>
+    </div>
+</div>
 
 <partial name="_Alerts" />
 
 @if (Model.Count == 0)
 {
-    <div class="text-center py-5">
-        <p class="fs-5 text-muted">You have not placed any orders yet.</p>
-        <a asp-controller="Products" asp-action="Index" class="btn btn-dark">Start shopping</a>
+    <div class="tz-empty">
+        <i class="bi bi-box-seam"></i>
+        <h5>No orders yet</h5>
+        <p>When you place an order it will appear here so you can track it.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Start shopping</a>
     </div>
 }
 else

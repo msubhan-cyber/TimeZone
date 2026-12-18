@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = "FAQ";
+    var groups = new (string Title, string Icon, (string Q, string A)[] Items)[]
+    {
+        ("Orders & Delivery", "bi-truck", new[]
+        {
+            ("How do I place an order?", "Browse the collection, add the watches you like to your cart and go to checkout. Choose a saved address, pick a payment method and confirm your order."),
+            ("How can I track my order?", "Log in and open My Orders. Each order shows its current status, and once it is shipped you can see the courier and tracking number on the tracking page."),
+            ("How much is delivery?", "A flat delivery charge is added at checkout. You will always see the full total, including delivery, before you confirm your order."),
+            ("Can I cancel my order?", "You can cancel an order from My Orders while it is still pending. Once it has been processed or shipped, please contact us and we will help.")
+        }),
+        ("Payments", "bi-credit-card", new[]
+        {
+            ("Which payment methods do you accept?", "You can pay online by debit or credit card through Safepay, or choose cash on delivery."),
+            ("Is online payment safe?", "Yes. Card payments are handled by Safepay on their secure payment page. We never see or store your card details."),
+            ("My payment failed. What should I do?", "Open the order from My Orders and try the payment again, or switch to cash on delivery. If money was deducted, contact us with your order number.")
+        }),
+        ("Returns & Warranty", "bi-shield-check", new[]
+        {
+            ("What is your return policy?", "You can request a return within 7 days of delivery from My Returns, as long as the watch is unused and in its original packaging."),
+            ("How do refunds work?", "Once we receive and check the returned watch, your refund is processed and its status is updated in your account."),
+            ("How does the warranty work?", "Eligible watches come with an official warranty that is registered when your order is delivered. You can view the warranty details and expiry date under My Warranties.")
+        }),
+        ("Account", "bi-person", new[]
+        {
+            ("Do I need an account to buy?", "Yes. An account lets you track orders, save addresses, keep a wishlist and manage returns and warranties in one place."),
+            ("I forgot my password.", "Use the Forgot password link on the login page and we will email you a link to set a new one.")
+        })
+    };
+    var groupIndex = 0;
+}
+
+<section class="tz-info-hero">
+    <div class="container">
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>FAQ</span>
+        </nav>
+        <span class="tz-kicker mt-3">Help Centre</span>
+        <h1>Frequently Asked Questions</h1>
+        <p>Quick answers about orders, payments, returns, warranty and your account.</p>
+    </div>
+</section>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-3 d-none d-lg-block">
+        <nav class="tz-toc">
+            @for (var g = 0; g < groups.Length; g++)
+            {
+                <a href="#faq-@g"><i class="bi @groups[g].Icon me-2"></i>@groups[g].Title</a>
+            }
+        </nav>
+    </div>
+    <div class="col-lg-9">
+        @foreach (var group in groups)
+        {
+            var current = groupIndex++;
+            <h2 class="h4 mb-3 @(current > 0 ? "mt-5" : "")" id="faq-@current"><i class="bi @group.Icon text-gold me-2"></i>@group.Title</h2>
+            <div class="accordion" id="faqGroup@(current)">
+                @for (var i = 0; i < group.Items.Length; i++)
+                {
+                    var itemId = $"faq{current}_{i}";
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#@itemId" aria-expanded="false" aria-controls="@itemId">
+                                @group.Items[i].Q
+                            </button>
+                        </h3>
+                        <div id="@itemId" class="accordion-collapse collapse" data-bs-parent="#faqGroup@(current)">
+                            <div class="accordion-body text-muted">@group.Items[i].A</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="tz-empty mt-5">
+            <i class="bi bi-chat-dots"></i>
+            <h5>Still have a question?</h5>
+            <p>Our support team is happy to help with anything not covered here.</p>
+            <a asp-controller="Pages" asp-action="Contact" class="btn btn-gold">Contact us</a>
+        </div>
+    </div>
+</div>

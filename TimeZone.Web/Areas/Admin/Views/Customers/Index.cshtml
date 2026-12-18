@@ -78,7 +78,7 @@
                                 <form asp-action="ToggleStatus" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="userId" value="@customer.Id" />
-                                    <input type="hidden" name="isActive" value="@(!customer.IsActive)" />
+                                    <input type="hidden" name="isActive" value="@(customer.IsActive ? "false" : "true")" />
 
                                     <button type="submit"
                                             class="btn btn-sm @(customer.IsActive ? "btn-outline-danger" : "btn-outline-success")">

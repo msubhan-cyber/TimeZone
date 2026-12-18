@@ -1,0 +1,140 @@
+@model global::TimeZone.Web.ViewModels.Pages.ContactViewModel
+@{
+    ViewData["Title"] = "Contact Us";
+    var subjects = ViewData["Subjects"] as string[] ?? Array.Empty<string>();
+    var storeEmail = ViewData["StoreEmail"] as string;
+    var storePhone = ViewData["StorePhone"] as string;
+    var storeAddress = ViewData["StoreAddress"] as string;
+}
+
+<section class="tz-info-hero">
+    <div class="container">
+        <nav class="tz-crumbs" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Contact Us</span>
+        </nav>
+        <span class="tz-kicker mt-3">Get in Touch</span>
+        <h1>We'd Love to Hear From You</h1>
+        <p>Questions about an order, a product or a warranty? Send us a message and our team will reply within one working day.</p>
+    </div>
+</section>
+
+<partial name="_Alerts" />
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4 p-lg-5">
+                <h2 class="h3 mb-1">Send a message</h2>
+                <p class="text-muted mb-4">Fields marked with * are required.</p>
+
+                <form asp-controller="Pages" asp-action="Contact" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label">Full name *</label>
+                            <input asp-for="Name" class="form-control" autocomplete="name" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">Email address *</label>
+                            <input asp-for="Email" class="form-control" autocomplete="email" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="OrderNumber" class="form-label"></label>
+                            <input asp-for="OrderNumber" class="form-control" />
+                            <span asp-validation-for="OrderNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Subject" class="form-label">Subject *</label>
+                            <select asp-for="Subject" class="form-select">
+                                <option value="">Choose a subject</option>
+                                @foreach (var subject in subjects)
+                                {
+                                    <option value="@subject">@subject</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Message" class="form-label">Message *</label>
+                            <textarea asp-for="Message" rows="6" class="form-control" placeholder="How can we help?"></textarea>
+                            <span asp-validation-for="Message" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-gold btn-lg"><i class="bi bi-send me-2"></i>Send message</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-2">Contact details</h2>
+                @if (!string.IsNullOrWhiteSpace(storeEmail))
+                {
+                    <div class="tz-contact-item">
+                        <i class="bi bi-envelope"></i>
+                        <div>
+                            <small>Email</small>
+                            <a href="mailto:@storeEmail">@storeEmail</a>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(storePhone))
+                {
+                    <div class="tz-contact-item">
+                        <i class="bi bi-telephone"></i>
+                        <div>
+                            <small>Phone / WhatsApp</small>
+                            <a href="tel:@storePhone">@storePhone</a>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(storeAddress))
+                {
+                    <div class="tz-contact-item">
+                        <i class="bi bi-geo-alt"></i>
+                        <div>
+                            <small>Address</small>
+                            <span>@storeAddress</span>
+                        </div>
+                    </div>
+                }
+                <div class="tz-contact-item">
+                    <i class="bi bi-clock"></i>
+                    <div>
+                        <small>Support hours</small>
+                        <span>Monday to Saturday, 10:00 am to 7:00 pm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Quick help</h2>
+                <div class="tz-quick d-grid gap-2">
+                    <a asp-controller="Orders" asp-action="Index"><i class="bi bi-truck"></i>Track my order</a>
+                    <a asp-controller="Returns" asp-action="Index"><i class="bi bi-arrow-return-left"></i>Request a return</a>
+                    <a asp-controller="Warranties" asp-action="Index"><i class="bi bi-shield-check"></i>View my warranties</a>
+                    <a asp-controller="Pages" asp-action="Faq"><i class="bi bi-question-circle"></i>Read the FAQ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
