@@ -1,9 +1,15 @@
-using TimeZone.Application;
+﻿using TimeZone.Application;
 using TimeZone.Application.Common;
 using TimeZone.Infrastructure;
 using TimeZone.Infrastructure.Data.Seed;
+using TimeZone.Web.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddJsonFile(
+    Path.Combine("App_Data", "store-settings.json"),
+    optional: true,
+    reloadOnChange: false);
 
 builder.Services.AddControllersWithViews();
 
@@ -52,6 +58,7 @@ using (var scope = app.Services.CreateScope())
 
     await IdentitySeeder.SeedAsync(services);
     await CatalogSeeder.SeedAsync(services);
+    await ProductImageSeeder.SeedAsync(services);
 }
 
 app.Run();

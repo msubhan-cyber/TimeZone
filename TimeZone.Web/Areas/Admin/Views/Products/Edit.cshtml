@@ -70,6 +70,18 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label asp-for="Product.WarrantyPolicyId" class="form-label">Warranty Policy</label>
+                        <select asp-for="Product.WarrantyPolicyId" class="form-select">
+                            <option value="">No warranty</option>
+                            @foreach (var policy in Model.WarrantyPolicies)
+                            {
+                                <option value="@policy.Id">@policy.Name (@policy.DurationMonths months)</option>
+                            }
+                        </select>
+                        <div class="form-text">Customers get a warranty card for this product when their order is delivered.</div>
+                    </div>
+
+                    <div class="col-md-6">
                         <label asp-for="Product.Price" class="form-label">Price (Rs.)</label>
                         <input asp-for="Product.Price" type="number" step="0.01" class="form-control" />
                     </div>

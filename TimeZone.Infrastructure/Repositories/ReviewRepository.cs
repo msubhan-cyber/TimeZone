@@ -41,4 +41,13 @@ public class ReviewRepository : GenericRepository<Review>, IReviewRepository
             .Include(r => r.User)
             .Include(r => r.OrderItem)
             .FirstOrDefaultAsync(r => r.Id == reviewId, ct);
+
+    public async Task<IReadOnlyList<Review>> GetByUserAsync(string userId, CancellationToken ct = default)
+        => await DbSet
+            .AsNoTracking()
+            .Include(r => r.Product)
+            .Include(r => r.User)
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync(ct);
 }

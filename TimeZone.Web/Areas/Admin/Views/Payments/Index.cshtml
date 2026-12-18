@@ -1,0 +1,154 @@
+@model global::TimeZone.Application.Common.PagedResult<global::TimeZone.Application.DTOs.Payments.PaymentListItemDto>
+@{
+    ViewData["Title"] = "Payments";
+    var stats = (global::TimeZone.Application.DTOs.Payments.PaymentStatsDto)ViewBag.Stats;
+    var status = ViewBag.Status as global::TimeZone.Domain.Enums.PaymentStatus?;
+    var method = ViewBag.Method as global::TimeZone.Domain.Enums.PaymentMethod?;
+    var search = ViewBag.Search as string;
+
+    string StatusBadge(global::TimeZone.Domain.Enums.PaymentStatus s) => s switch
+    {
+        global::TimeZone.Domain.Enums.PaymentStatus.Paid => "bg-success",
+        global::TimeZone.Domain.Enums.PaymentStatus.Failed => "bg-danger",
+        global::TimeZone.Domain.Enums.PaymentStatus.Refunded => "bg-info",
+        _ => "bg-warning"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="tz-kicker">Sales</span>
+        <h2 class="mb-0 mt-1">Payments</h2>
+        <p class="text-muted mb-0">Every card and cash on delivery payment in one place.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="tz-kpi">
+            <i class="bi bi-cash-stack"></i>
+            <div>
+                <small>Total received</small>
+                <strong>Rs. @stats.TotalPaid.ToString("N0")</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tz-kpi">
+            <i class="bi bi-check2-circle"></i>
+            <div>
+                <small>Paid</small>
+                <strong>@stats.PaidCount</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tz-kpi">
+            <i class="bi bi-hourglass-split"></i>
+            <div>
+                <small>Pending</small>
+                <strong>@stats.PendingCount</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="tz-kpi @(stats.FailedCount > 0 ? "warn" : "")">
+            <i class="bi bi-x-circle"></i>
+            <div>
+                <small>Failed</small>
+                <strong>@stats.FailedCount</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="card mb-4">
+    <div class="card-body row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="pSearch">Search</label>
+            <input id="pSearch" type="search" name="search" value="@search" class="form-control" placeholder="Order number, customer or transaction ref" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="pStatus">Status</label>
+            <select id="pStatus" name="status" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var s in Enum.GetValues<global::TimeZone.Domain.Enums.PaymentStatus>())
+                {
+                    <option value="@s" selected="@(status == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="pMethod">Method</label>
+            <select id="pMethod" name="method" class="form-select">
+                <option value="">All methods</option>
+                <option value="Online" selected="@(method == global::TimeZone.Domain.Enums.PaymentMethod.Online)">Card (Safepay)</option>
+                <option value="COD" selected="@(method == global::TimeZone.Domain.Enums.PaymentMethod.COD)">Cash on Delivery</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark flex-fill">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-dark">Clear</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="tz-empty">
+        <i class="bi bi-credit-card"></i>
+        <h5>No payments found</h5>
+        <p>Payments appear here as soon as customers place orders.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Method</th>
+                    <th class="text-end">Amount</th>
+                    <th>Status</th>
+                    <th>Transaction ref</th>
+                    <th>Created</th>
+                    <th>Paid at</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@p.OrderId" class="fw-semibold">@p.OrderNumber</a></td>
+                        <td>
+                            <div>@p.CustomerName</div>
+                            <small class="text-muted">@p.CustomerEmail</small>
+                        </td>
+                        <td>@(p.Method == global::TimeZone.Domain.Enums.PaymentMethod.Online ? "Card (Safepay)" : "Cash on Delivery")</td>
+                        <td class="text-end text-nowrap">Rs. @p.Amount.ToString("N0")</td>
+                        <td><span class="badge @StatusBadge(p.Status)">@p.Status</span></td>
+                        <td class="text-muted small text-break">@(string.IsNullOrWhiteSpace(p.TransactionRef) ? "-" : p.TransactionRef)</td>
+                        <td class="text-nowrap">@p.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td class="text-nowrap">@(p.PaidAt.HasValue ? p.PaidAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination flex-wrap">
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-status="@status" asp-route-method="@method" asp-route-search="@search">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}

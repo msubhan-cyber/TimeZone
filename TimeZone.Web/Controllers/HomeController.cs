@@ -33,14 +33,24 @@ namespace TimeZone.Web.Controllers
                 PageSize = 24
             });
 
+            var popular = await _productService.SearchAsync(new ProductFilterDto
+            {
+                SortBy = "popular",
+                Page = 1,
+                PageSize = 3
+            });
+
             var model = new HomeViewModel
             {
                 NewArrivals = latest.Items.Take(6).ToList(),
+                BestSellers = popular.Items.ToList(),
                 OnSale = latest.Items.Where(p => p.DiscountPrice.HasValue).Take(4).ToList(),
                 Brands = (await _brandService.GetAllAsync()).Take(12).ToList()
             };
 
-            var ids = model.NewArrivals.Select(p => p.Id).Concat(model.OnSale.Select(p => p.Id));
+            var ids = model.NewArrivals.Select(p => p.Id)
+                .Concat(model.BestSellers.Select(p => p.Id))
+                .Concat(model.OnSale.Select(p => p.Id));
             ViewData[ProductRatingExtensions.ViewDataKey] = await _reviewService.GetRatingsAsync(ids);
 
             return View(model);

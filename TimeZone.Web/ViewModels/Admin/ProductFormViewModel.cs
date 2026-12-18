@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Http;
 using TimeZone.Application.DTOs.Catalog;
+using TimeZone.Application.DTOs.Warranties;
 
 namespace TimeZone.Web.ViewModels.Admin;
 
@@ -18,4 +19,7 @@ public class ProductFormViewModel
 
     public IReadOnlyList<BrandDto> Brands { get; set; }
         = Array.Empty<BrandDto>();
+
+    public IReadOnlyList<WarrantyPolicyDto> WarrantyPolicies { get; set; }
+        = Array.Empty<WarrantyPolicyDto>();
 }

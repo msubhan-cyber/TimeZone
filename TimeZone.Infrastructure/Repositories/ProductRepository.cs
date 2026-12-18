@@ -1,9 +1,10 @@
-﻿
+
 using Microsoft.EntityFrameworkCore;
 using TimeZone.Application.Common;
 using TimeZone.Application.DTOs.Catalog;
 using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Domain.Entities.Catalog;
+using TimeZone.Domain.Enums;
 using TimeZone.Infrastructure.Data;
 
 namespace TimeZone.Infrastructure.Repositories;
@@ -76,11 +77,22 @@ public class ProductRepository : IProductRepository
                 p.Specification != null &&
                 p.Specification.Gender == filter.Gender.Value);
 
+        if (filter.ProductType.HasValue)
+            query = query.Where(p => p.ProductType == filter.ProductType.Value);
+
+        if (filter.InStockOnly)
+            query = query.Where(p => p.StockQuantity > 0);
+
         query = filter.SortBy switch
         {
             "price_asc" => query.OrderBy(p => p.DiscountPrice ?? p.Price),
             "price_desc" => query.OrderByDescending(p => p.DiscountPrice ?? p.Price),
             "name" => query.OrderBy(p => p.Name),
+            "popular" => query
+                .OrderByDescending(p => _context.OrderItems
+                    .Where(oi => oi.ProductId == p.Id && oi.Order.Status != OrderStatus.Cancelled)
+                    .Sum(oi => (int?)oi.Quantity) ?? 0)
+                .ThenByDescending(p => p.CreatedAt),
             _ => query.OrderByDescending(p => p.CreatedAt)
         };
 

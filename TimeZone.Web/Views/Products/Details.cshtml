@@ -1,4 +1,5 @@
-﻿@model global::TimeZone.Web.ViewModels.Catalog.ProductDetailsViewModel
+@inject global::TimeZone.Application.Common.StoreSettings StoreSettings
+@model global::TimeZone.Web.ViewModels.Catalog.ProductDetailsViewModel
 @using global::TimeZone.Domain.Constants
 @{
     var product = Model.Product;
@@ -143,7 +144,7 @@
         <div class="tz-perks">
             <div class="tz-perk"><i class="bi bi-patch-check"></i>100% genuine</div>
             <div class="tz-perk"><i class="bi bi-shield-check"></i>Official warranty</div>
-            <div class="tz-perk"><i class="bi bi-arrow-repeat"></i>7 day returns</div>
+            <div class="tz-perk"><i class="bi bi-arrow-repeat"></i>@StoreSettings.ReturnPeriodDays day returns</div>
             <div class="tz-perk"><i class="bi bi-credit-card"></i>Card or COD</div>
         </div>
     </div>

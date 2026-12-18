@@ -1,4 +1,4 @@
-﻿@{
+@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string name) => currentController == name ? "active" : "";
 }
@@ -38,6 +38,7 @@
 
                 <div class="tz-admin-label">Sales</div>
                 <a class="@Active("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i>Orders</a>
+                <a class="@Active("Payments")" asp-area="Admin" asp-controller="Payments" asp-action="Index"><i class="bi bi-credit-card"></i>Payments</a>
                 <a class="@Active("Returns")" asp-area="Admin" asp-controller="Returns" asp-action="Index"><i class="bi bi-arrow-return-left"></i>Returns</a>
                 <a class="@Active("Customers")" asp-area="Admin" asp-controller="Customers" asp-action="Index"><i class="bi bi-people"></i>Customers</a>
                 <a class="@Active("Reviews")" asp-area="Admin" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star"></i>Reviews</a>
@@ -50,6 +51,7 @@
                 <a class="@Active("WarrantyPolicies")" asp-area="Admin" asp-controller="WarrantyPolicies" asp-action="Index"><i class="bi bi-shield-check"></i>Warranty Policies</a>
 
                 <div class="tz-admin-label">Store</div>
+                <a class="@Active("StoreSettings")" asp-area="Admin" asp-controller="StoreSettings" asp-action="Index"><i class="bi bi-gear"></i>Store Settings</a>
                 <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank"><i class="bi bi-shop"></i>Visit Store</a>
             </nav>
         </aside>

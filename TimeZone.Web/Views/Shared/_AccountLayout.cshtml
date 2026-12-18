@@ -27,6 +27,7 @@
                 <a class="@Active("Wishlist")" asp-area="" asp-controller="Wishlist" asp-action="Index"><i class="bi bi-heart"></i>Wishlist</a>
                 <a class="@Active("Returns")" asp-area="" asp-controller="Returns" asp-action="Index"><i class="bi bi-arrow-return-left"></i>Returns</a>
                 <a class="@Active("Warranties")" asp-area="" asp-controller="Warranties" asp-action="Index"><i class="bi bi-shield-check"></i>Warranties</a>
+                <a class="@Active("Reviews")" asp-area="" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star"></i>My Reviews</a>
                 <a asp-area="" asp-controller="Cart" asp-action="Index"><i class="bi bi-bag"></i>Cart</a>
             }
             @if (User.IsInRole(RoleNames.Admin))

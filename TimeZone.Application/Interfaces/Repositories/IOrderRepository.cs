@@ -1,4 +1,5 @@
 ﻿using TimeZone.Application.Common;
+using TimeZone.Application.DTOs.Payments;
 using TimeZone.Domain.Entities.Orders;
 using TimeZone.Domain.Enums;
 
@@ -13,4 +14,6 @@ public interface IOrderRepository : IGenericRepository<Order>
     Task<IReadOnlyList<Order>> GetRecentAsync(int count, CancellationToken ct = default);
     Task<decimal> GetTotalSalesAsync(DateTime from, DateTime to, CancellationToken ct = default);
     Task<string> GenerateOrderNumberAsync(CancellationToken ct = default);
+    Task<PagedResult<Payment>> GetPaymentsPagedAsync(PaymentStatus? status, PaymentMethod? method, string? search, int pageNumber, int pageSize, CancellationToken ct = default);
+    Task<PaymentStatsDto> GetPaymentStatsAsync(CancellationToken ct = default);
 }

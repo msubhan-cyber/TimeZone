@@ -362,6 +362,31 @@ public class OrderService : IOrderService
         return new SalesReportDto(from, to, orderCount, totalSales, average);
     }
 
+    public async Task<PagedResult<PaymentListItemDto>> GetPaymentsAsync(PaymentStatus? status, PaymentMethod? method, string? search, int pageNumber, int pageSize, CancellationToken ct = default)
+    {
+        var page = await _unitOfWork.Orders.GetPaymentsPagedAsync(status, method, search, pageNumber, pageSize, ct);
+
+        var items = page.Items
+            .Select(p => new PaymentListItemDto(
+                p.Id,
+                p.OrderId,
+                p.Order.OrderNumber,
+                string.IsNullOrWhiteSpace(p.Order.User?.FullName) ? p.Order.ShipName : p.Order.User.FullName,
+                p.Order.User?.Email,
+                p.Method,
+                p.Amount,
+                p.Status,
+                p.TransactionRef,
+                p.CreatedAt,
+                p.PaidAt))
+            .ToList();
+
+        return new PagedResult<PaymentListItemDto>(items, page.TotalCount, page.PageNumber, page.PageSize);
+    }
+
+    public Task<PaymentStatsDto> GetPaymentStatsAsync(CancellationToken ct = default)
+        => _unitOfWork.Orders.GetPaymentStatsAsync(ct);
+
     private void Cancel(Order order, string remarks)
     {
         foreach (var item in order.OrderItems)

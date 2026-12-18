@@ -1,3 +1,4 @@
+@inject global::TimeZone.Application.Common.StoreSettings StoreSettings
 @{
     ViewData["Title"] = "FAQ";
     var groups = new (string Title, string Icon, (string Q, string A)[] Items)[]
@@ -17,7 +18,7 @@
         }),
         ("Returns & Warranty", "bi-shield-check", new[]
         {
-            ("What is your return policy?", "You can request a return within 7 days of delivery from My Returns, as long as the watch is unused and in its original packaging."),
+            ("What is your return policy?", $"You can request a return within {StoreSettings.ReturnPeriodDays} days of delivery from My Returns, as long as the watch is unused and in its original packaging."),
             ("How do refunds work?", "Once we receive and check the returned watch, your refund is processed and its status is updated in your account."),
             ("How does the warranty work?", "Eligible watches come with an official warranty that is registered when your order is delivered. You can view the warranty details and expiry date under My Warranties.")
         }),

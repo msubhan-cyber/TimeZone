@@ -1,3 +1,4 @@
+@inject global::TimeZone.Application.Common.StoreSettings StoreSettings
 @{
     ViewData["Title"] = "About Us";
 }
@@ -62,7 +63,7 @@
             <div class="tz-value">
                 <i class="bi bi-arrow-repeat"></i>
                 <h5>Easy Returns</h5>
-                <p>Changed your mind? Request a return from your account within 7 days of delivery.</p>
+                <p>Changed your mind? Request a return from your account within @StoreSettings.ReturnPeriodDays days of delivery.</p>
             </div>
         </div>
     </div>

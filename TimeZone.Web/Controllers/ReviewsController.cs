@@ -20,6 +20,13 @@ public class ReviewsController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        var reviews = await _reviewService.GetMyReviewsAsync(User.GetUserId(), ct);
+        return View(reviews);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(int orderId, int orderItemId, CancellationToken ct)
     {
         var model = new CreateReviewViewModel { OrderId = orderId, OrderItemId = orderItemId };

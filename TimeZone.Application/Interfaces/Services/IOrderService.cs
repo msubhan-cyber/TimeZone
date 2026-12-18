@@ -25,4 +25,7 @@ public interface IOrderService
     Task<Result> MarkCodPaidAsync(int orderId, CancellationToken ct = default);
 
     Task<SalesReportDto> GetSalesSummaryAsync(DateTime from, DateTime to, CancellationToken ct = default);
+
+    Task<PagedResult<PaymentListItemDto>> GetPaymentsAsync(PaymentStatus? status, PaymentMethod? method, string? search, int pageNumber, int pageSize, CancellationToken ct = default);
+    Task<PaymentStatsDto> GetPaymentStatsAsync(CancellationToken ct = default);
 }

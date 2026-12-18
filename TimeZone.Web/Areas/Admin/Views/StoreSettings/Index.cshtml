@@ -1,0 +1,71 @@
+@model global::TimeZone.Web.ViewModels.Admin.StoreSettingsViewModel
+@{
+    ViewData["Title"] = "Store Settings";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="tz-kicker">Store</span>
+        <h2 class="mb-0 mt-1">Store Settings</h2>
+        <p class="text-muted mb-0">Delivery, returns and stock rules used across the store.</p>
+    </div>
+</div>
+
+<partial name="_Alerts" />
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Index" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-4">
+                        <label asp-for="DeliveryCharge" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input asp-for="DeliveryCharge" type="number" min="0" step="1" class="form-control" />
+                        </div>
+                        <div class="form-text">Added to every order at checkout.</div>
+                        <span asp-validation-for="DeliveryCharge" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ReturnPeriodDays" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="ReturnPeriodDays" type="number" min="0" step="1" class="form-control" />
+                            <span class="input-group-text">days</span>
+                        </div>
+                        <div class="form-text">How many days after delivery a customer can request a return.</div>
+                        <span asp-validation-for="ReturnPeriodDays" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DefaultLowStockThreshold" class="form-label"></label>
+                        <input asp-for="DefaultLowStockThreshold" type="number" min="0" step="1" class="form-control" />
+                        <div class="form-text">Used when a product has no low stock level of its own.</div>
+                        <span asp-validation-for="DefaultLowStockThreshold" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold"><i class="bi bi-check2 me-1"></i>Save settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="mb-3"><i class="bi bi-info-circle text-gold me-2"></i>Good to know</h5>
+                <ul class="text-muted mb-0 ps-3">
+                    <li class="mb-2">Changes apply straight away to new orders and new return requests.</li>
+                    <li class="mb-2">Orders that were already placed keep the delivery charge they were placed with.</li>
+                    <li>Settings are saved on this computer in <code>App_Data/store-settings.json</code>.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

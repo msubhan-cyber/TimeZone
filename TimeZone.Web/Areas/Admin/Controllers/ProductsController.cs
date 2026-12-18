@@ -16,6 +16,7 @@ public class ProductsController : Controller
     private readonly ICategoryService _categoryService;
     private readonly IBrandService _brandService;
     private readonly IFileStorageService _fileStorage;
+    private readonly IWarrantyService _warrantyService;
     private readonly ILogger<ProductsController> _logger;
 
     public ProductsController(
@@ -23,12 +24,14 @@ public class ProductsController : Controller
         ICategoryService categoryService,
         IBrandService brandService,
         IFileStorageService fileStorage,
+        IWarrantyService warrantyService,
         ILogger<ProductsController> logger)
     {
         _productService = productService;
         _categoryService = categoryService;
         _brandService = brandService;
         _fileStorage = fileStorage;
+        _warrantyService = warrantyService;
         _logger = logger;
     }
 
@@ -330,5 +333,6 @@ public class ProductsController : Controller
     {
         viewModel.Categories = await _categoryService.GetAllAsync();
         viewModel.Brands = await _brandService.GetAllAsync();
+        viewModel.WarrantyPolicies = await _warrantyService.GetPoliciesAsync(includeInactive: false);
     }
 }

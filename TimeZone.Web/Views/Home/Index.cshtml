@@ -1,3 +1,4 @@
+@inject global::TimeZone.Application.Common.StoreSettings StoreSettings
 @model global::TimeZone.Web.ViewModels.Catalog.HomeViewModel
 @{
     ViewData["Title"] = "Luxury Watches Online";
@@ -54,7 +55,7 @@
                     <div class="tz-hero-text">
                         <span class="tz-hero-kicker">Secure Online Payment</span>
                         <h1 class="tz-hero-title">Gift a <em>Moment</em></h1>
-                        <p class="tz-hero-sub">Pay by card or cash on delivery, track your order live, and return within 7 days.</p>
+                        <p class="tz-hero-sub">Pay by card or cash on delivery, track your order live, and return within @StoreSettings.ReturnPeriodDays days.</p>
                         <div class="tz-hero-actions">
                             <a asp-controller="Products" asp-action="Index" class="btn btn-gold btn-lg">Find a gift</a>
                             <a asp-controller="Collections" asp-action="Brands" class="btn btn-outline-light btn-lg">Explore brands</a>
@@ -109,7 +110,7 @@
                 <i class="bi bi-arrow-repeat"></i>
                 <div>
                     <h6>Easy Returns</h6>
-                    <p>7 day return policy</p>
+                    <p>@StoreSettings.ReturnPeriodDays day return policy</p>
                 </div>
             </div>
         </div>
@@ -191,6 +192,27 @@
         </div>
     }
 </section>
+
+@if (Model.BestSellers.Count > 0)
+{
+    <section class="tz-section">
+        <div class="tz-section-head">
+            <div>
+                <span class="tz-kicker">Customer Favourites</span>
+                <h2>Best Sellers</h2>
+            </div>
+            <a asp-controller="Products" asp-action="Index" asp-route-SortBy="popular" class="btn btn-outline-dark">View all <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4">
+            @foreach (var product in Model.BestSellers)
+            {
+                <div class="col">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    </section>
+}
 
 @if (Model.OnSale.Count > 0)
 {

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TimeZone.Application.Common;
+using TimeZone.Application.DTOs.Payments;
 using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Domain.Entities.Orders;
 using TimeZone.Domain.Enums;
@@ -94,5 +95,57 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
         var prefix = $"TZ-{DateTime.UtcNow:yyyyMMdd}-";
         var countToday = await DbSet.CountAsync(o => o.OrderNumber.StartsWith(prefix), ct);
         return $"{prefix}{countToday + 1:D4}";
+    }
+
+    public async Task<PagedResult<Payment>> GetPaymentsPagedAsync(PaymentStatus? status, PaymentMethod? method, string? search, int pageNumber, int pageSize, CancellationToken ct = default)
+    {
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1) pageSize = 20;
+
+        var query = Context.Payments
+            .AsNoTracking()
+            .Include(p => p.Order)
+                .ThenInclude(o => o.User)
+            .AsQueryable();
+
+        if (status.HasValue)
+            query = query.Where(p => p.Status == status.Value);
+
+        if (method.HasValue)
+            query = query.Where(p => p.Method == method.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(p => p.Order.OrderNumber.Contains(term)
+                                  || (p.TransactionRef != null && p.TransactionRef.Contains(term))
+                                  || p.Order.ShipName.Contains(term)
+                                  || (p.Order.User.Email != null && p.Order.User.Email.Contains(term)));
+        }
+
+        var total = await query.CountAsync(ct);
+
+        var items = await query
+            .OrderByDescending(p => p.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return new PagedResult<Payment>(items, total, pageNumber, pageSize);
+    }
+
+    public async Task<PaymentStatsDto> GetPaymentStatsAsync(CancellationToken ct = default)
+    {
+        var payments = Context.Payments.AsNoTracking();
+
+        var totalPaid = await payments
+            .Where(p => p.Status == PaymentStatus.Paid)
+            .SumAsync(p => (decimal?)p.Amount, ct) ?? 0m;
+
+        var paidCount = await payments.CountAsync(p => p.Status == PaymentStatus.Paid, ct);
+        var pendingCount = await payments.CountAsync(p => p.Status == PaymentStatus.Pending, ct);
+        var failedCount = await payments.CountAsync(p => p.Status == PaymentStatus.Failed, ct);
+
+        return new PaymentStatsDto(totalPaid, paidCount, pendingCount, failedCount);
     }
 }

@@ -60,6 +60,12 @@ public class ReviewService : IReviewService
         return Result.Success();
     }
 
+    public async Task<IReadOnlyList<ReviewDto>> GetMyReviewsAsync(string userId, CancellationToken ct = default)
+    {
+        var reviews = await _unitOfWork.Reviews.GetByUserAsync(userId, ct);
+        return reviews.Select(ToDto).ToList();
+    }
+
     public async Task<IReadOnlyList<ReviewDto>> GetPendingAsync(CancellationToken ct = default)
     {
         var reviews = await _unitOfWork.Reviews.GetPendingAsync(ct);

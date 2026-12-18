@@ -1,10 +1,11 @@
-﻿@model global::TimeZone.Web.ViewModels.Catalog.ProductListViewModel
+@model global::TimeZone.Web.ViewModels.Catalog.ProductListViewModel
 @{
     var filter = Model.Filter;
     var products = Model.Products;
     var selectedBrand = filter.BrandId.HasValue ? Model.Brands.FirstOrDefault(b => b.Id == filter.BrandId.Value) : null;
     var selectedCategory = filter.CategoryId.HasValue ? Model.Categories.FirstOrDefault(c => c.Id == filter.CategoryId.Value) : null;
     var gender = filter.Gender?.ToString();
+    var productType = filter.ProductType?.ToString();
 
     string title;
     string subtitle;
@@ -33,6 +34,16 @@
             subtitle = "Designs that look great on every wrist.";
         }
     }
+    else if (productType == "Accessory")
+    {
+        title = "Accessories";
+        subtitle = "Straps, bracelets, boxes and more for your watch.";
+    }
+    else if (filter.SortBy == "popular")
+    {
+        title = "Best Sellers";
+        subtitle = "Our most loved watches, ranked by how often customers buy them.";
+    }
     else if (filter.SortBy == "newest")
     {
         title = "New Arrivals";
@@ -54,6 +65,8 @@
         ["Gender"] = gender,
         ["MinPrice"] = filter.MinPrice,
         ["MaxPrice"] = filter.MaxPrice,
+        ["ProductType"] = productType,
+        ["InStockOnly"] = filter.InStockOnly ? true : null,
         ["SortBy"] = filter.SortBy
     };
 
@@ -72,7 +85,8 @@
     }
 
     var hasFilters = !string.IsNullOrWhiteSpace(filter.Search) || filter.CategoryId.HasValue || filter.BrandId.HasValue
-        || filter.Gender.HasValue || filter.MinPrice.HasValue || filter.MaxPrice.HasValue;
+        || filter.Gender.HasValue || filter.MinPrice.HasValue || filter.MaxPrice.HasValue
+        || filter.ProductType.HasValue || filter.InStockOnly;
 
     var firstItem = products.TotalCount == 0 ? 0 : (products.PageNumber - 1) * products.PageSize + 1;
     var lastItem = Math.Min(products.PageNumber * products.PageSize, products.TotalCount);
@@ -122,7 +136,7 @@
     </div>
 
     <div class="row g-3 tz-filter-grid align-items-end">
-        <div class="col-6 col-md-4 col-xl-2">
+        <div class="col-6 col-md-4 col-xl-3">
             <label class="form-label" for="fCategory">Category</label>
             <select id="fCategory" name="CategoryId" class="form-select" data-tz-autosubmit>
                 <option value="">All categories</option>
@@ -132,7 +146,7 @@
                 }
             </select>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
+        <div class="col-6 col-md-4 col-xl-3">
             <label class="form-label" for="fBrand">Brand</label>
             <select id="fBrand" name="BrandId" class="form-select" data-tz-autosubmit>
                 <option value="">All brands</option>
@@ -142,7 +156,7 @@
                 }
             </select>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
+        <div class="col-6 col-md-4 col-xl-3">
             <label class="form-label" for="fGender">Gender</label>
             <select id="fGender" name="Gender" class="form-select" data-tz-autosubmit>
                 <option value="">All</option>
@@ -151,22 +165,38 @@
                 <option value="Unisex" selected="@(gender == "Unisex")">Unisex</option>
             </select>
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
+        <div class="col-6 col-md-4 col-xl-3">
+            <label class="form-label" for="fType">Product type</label>
+            <select id="fType" name="ProductType" class="form-select" data-tz-autosubmit>
+                <option value="">All types</option>
+                <option value="Watch" selected="@(productType == "Watch")">Watches</option>
+                <option value="Accessory" selected="@(productType == "Accessory")">Accessories</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-3">
             <label class="form-label" for="fMin">Min price (Rs.)</label>
             <input id="fMin" name="MinPrice" type="number" min="0" step="500" value="@filter.MinPrice" class="form-control" placeholder="0" />
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
+        <div class="col-6 col-md-4 col-xl-3">
             <label class="form-label" for="fMax">Max price (Rs.)</label>
             <input id="fMax" name="MaxPrice" type="number" min="0" step="500" value="@filter.MaxPrice" class="form-control" placeholder="Any" />
         </div>
-        <div class="col-6 col-md-4 col-xl-2">
+        <div class="col-6 col-md-4 col-xl-3">
             <label class="form-label" for="fSort">Sort by</label>
             <select id="fSort" name="SortBy" class="form-select" data-tz-autosubmit>
                 <option value="newest" selected="@(string.IsNullOrEmpty(filter.SortBy) || filter.SortBy == "newest")">Newest first</option>
+                <option value="popular" selected="@(filter.SortBy == "popular")">Most popular</option>
                 <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price: low to high</option>
                 <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price: high to low</option>
                 <option value="name" selected="@(filter.SortBy == "name")">Name: A to Z</option>
             </select>
+        </div>
+        <div class="col-6 col-md-4 col-xl-3">
+            <label class="form-label d-block">Availability</label>
+            <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="fStock" name="InStockOnly" value="true" checked="@filter.InStockOnly" data-tz-autosubmit />
+                <label class="form-check-label" for="fStock">In stock only</label>
+            </div>
         </div>
     </div>
 
@@ -187,6 +217,14 @@
             @if (gender != null)
             {
                 <a class="tz-chip" href="@LinkWithout("Gender")">@gender <i class="bi bi-x"></i></a>
+            }
+            @if (productType != null)
+            {
+                <a class="tz-chip" href="@LinkWithout("ProductType")">@(productType == "Accessory" ? "Accessories" : "Watches") <i class="bi bi-x"></i></a>
+            }
+            @if (filter.InStockOnly)
+            {
+                <a class="tz-chip" href="@LinkWithout("InStockOnly")">In stock only <i class="bi bi-x"></i></a>
             }
             @if (filter.MinPrice.HasValue)
             {
