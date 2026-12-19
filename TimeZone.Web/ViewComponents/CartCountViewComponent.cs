@@ -16,10 +16,22 @@ public class CartCountViewComponent : ViewComponent
 
     public async Task<IViewComponentResult> InvokeAsync()
     {
-        if (User.Identity?.IsAuthenticated != true || !HttpContext.User.IsInRole(RoleNames.Customer))
+        if (User.Identity?.IsAuthenticated != true)
+            return View(GuestCartCookie.Count(HttpContext));
+
+        if (!HttpContext.User.IsInRole(RoleNames.Customer))
             return Content(string.Empty);
 
-        var count = await _cartService.GetItemCountAsync(HttpContext.User.GetUserId(), HttpContext.RequestAborted);
+        var userId = HttpContext.User.GetUserId();
+        var guestLines = GuestCartCookie.Read(HttpContext);
+
+        if (guestLines.Count > 0 && !HttpContext.Response.HasStarted)
+        {
+            await _cartService.MergeGuestCartAsync(userId, guestLines, HttpContext.RequestAborted);
+            GuestCartCookie.Clear(HttpContext);
+        }
+
+        var count = await _cartService.GetItemCountAsync(userId, HttpContext.RequestAborted);
         return View(count);
     }
 }

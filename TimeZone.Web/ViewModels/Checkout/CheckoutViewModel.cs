@@ -36,6 +36,15 @@ public class CheckoutViewModel
     [Display(Name = "Payment method")]
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.COD;
 
+    [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+    [StringLength(150)]
+    [Display(Name = "Email address")]
+    public string? GuestEmail { get; set; }
+
+    [BindNever]
+    [ValidateNever]
+    public bool IsGuest { get; set; }
+
     [BindNever]
     [ValidateNever]
     public CartDto Cart { get; set; } = CartDto.Empty;

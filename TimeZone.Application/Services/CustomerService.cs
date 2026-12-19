@@ -2,6 +2,8 @@
 using TimeZone.Application.DTOs.Users;
 using TimeZone.Application.Interfaces.Repositories;
 using TimeZone.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Identity;
+using TimeZone.Domain.Constants;
 using TimeZone.Domain.Entities.Identity;
 
 namespace TimeZone.Application.Services;
@@ -155,6 +157,17 @@ public class CustomerService : ICustomerService
             : await Users.FindAsync(u =>
                 u.FullName.ToLower().Contains(term) ||
                 (u.Email != null && u.Email.ToLower().Contains(term)));
+
+        var adminRole = await _uow.Repository<IdentityRole>().FirstOrDefaultAsync(r => r.Name == RoleNames.Admin);
+
+        if (adminRole is not null)
+        {
+            var adminIds = (await _uow.Repository<IdentityUserRole<string>>().FindAsync(ur => ur.RoleId == adminRole.Id))
+                .Select(ur => ur.UserId)
+                .ToHashSet();
+
+            users = users.Where(u => !adminIds.Contains(u.Id)).ToList();
+        }
 
         var total = users.Count;
 

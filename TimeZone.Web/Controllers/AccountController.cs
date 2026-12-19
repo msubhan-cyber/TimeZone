@@ -223,7 +223,8 @@ public class AccountController : Controller
 
         var user = await _userManager.FindByEmailAsync(model.Email);
 
-        if (user is not null && user.EmailConfirmed && user.IsActive)
+        if (user is not null && user.IsActive &&
+            (user.EmailConfirmed || !await _userManager.HasPasswordAsync(user)))
         {
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
@@ -302,7 +303,15 @@ public class AccountController : Controller
             model.Password);
 
         if (result.Succeeded)
+        {
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await _userManager.UpdateAsync(user);
+            }
+
             return RedirectToAction(nameof(ResetPasswordConfirmation));
+        }
 
         foreach (var error in result.Errors)
         {

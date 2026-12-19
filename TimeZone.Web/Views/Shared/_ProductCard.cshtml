@@ -102,7 +102,7 @@
         <span class="tz-stock @(Model.InStock ? "in" : "out")">@(Model.InStock ? "In stock" : "Out of stock")</span>
 
         <div class="tz-product-actions">
-            @if (Model.InStock && isCustomer)
+            @if (Model.InStock && (isCustomer || isGuest))
             {
                 <form asp-area="" asp-controller="Cart" asp-action="Add" method="post">
                     <input type="hidden" name="productId" value="@Model.Id" />
@@ -110,10 +110,6 @@
                     <input type="hidden" name="returnUrl" value="@currentUrl" />
                     <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-bag-plus me-1"></i>Add to Cart</button>
                 </form>
-            }
-            else if (Model.InStock && isGuest)
-            {
-                <a class="btn btn-dark btn-sm w-100" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@currentUrl"><i class="bi bi-bag-plus me-1"></i>Add to Cart</a>
             }
             else
             {

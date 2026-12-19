@@ -96,16 +96,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                @if (User.IsInRole(RoleNames.Customer))
-                                {
-                                    @await Component.InvokeAsync("CartCount")
-                                }
-                                else
-                                {
-                                    <a class="nav-link tz-icon-btn" asp-area="" asp-controller="Cart" asp-action="Index" title="Cart">
-                                        <i class="bi bi-bag"></i>
-                                    </a>
-                                }
+                                @await Component.InvokeAsync("CartCount")
                             </li>
                         }
 

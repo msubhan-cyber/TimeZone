@@ -15,6 +15,29 @@
 
     <div class="row g-4">
         <div class="col-lg-7">
+            @if (Model.IsGuest)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h5 class="card-title mb-0">Contact</h5>
+                            <span class="small text-muted">Already have an account? <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "Checkout")">Log in</a></span>
+                        </div>
+                        <label asp-for="GuestEmail" class="form-label"></label>
+                        <input asp-for="GuestEmail" type="email" class="form-control" autocomplete="email" placeholder="you@example.com" />
+                        <span asp-validation-for="GuestEmail" class="text-danger small"></span>
+                        @if (ViewData["ShowLoginLink"] is true)
+                        {
+                            <div class="mt-2">
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "Checkout")" class="btn btn-sm btn-outline-dark">Log in to continue</a>
+                                <a asp-controller="Account" asp-action="ForgotPassword" class="btn btn-sm btn-link">Forgot password?</a>
+                            </div>
+                        }
+                        <div class="form-text">You are checking out as a guest. We will send your order details to this email and create an account for it, so you can track your order later.</div>
+                    </div>
+                </div>
+            }
+
             <div class="card shadow-sm mb-4">
                 <div class="card-body">
                     <h5 class="card-title mb-3">Delivery Address</h5>
